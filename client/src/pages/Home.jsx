@@ -133,7 +133,7 @@ function Home({ bookingOnLoad = false }) {
                         <h3>{p.name}</h3>
                         <p className="x-price">{money(twoHours)}</p>
                         <p className="fineprint">2-hour minimum · {money(p.rate)}/hr after</p>
-                        <p>{p.people} <small className="pill">About {money(Math.round(twoHours / p.max))}–{money(Math.round(twoHours / p.comfortable))} a person for 2 hrs</small></p>
+                        <p>{p.people}</p>
                         <p className="fineprint">{p.cozy}</p>
                         <button type="button" className="x-cta x-cta--quiet" onClick={e => { e.stopPropagation(); openBooking(p.tents)(e); }}>Choose {p.name}</button>
                       </div>
