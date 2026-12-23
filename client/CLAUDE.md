@@ -41,7 +41,7 @@ Publishable key comes from `VITE_STRIPE_PUBLISHABLE_KEY` (falls back to a hardco
 
 - **StripePaymentForm** — payment UI (above).
 - **LiabilityWaiver** — controlled waiver checkbox/content (`accepted`, `onChange`).
-- **LocationPicker** — Google Maps via `@vis.gl/react-google-maps` with Places autocomplete; needs `VITE_GOOGLE_MAPS_API_KEY`.
+- **LocationPicker** — Google Maps via `@vis.gl/react-google-maps`: Places address search (Bay Area only), tap-to-pin, and a draggable pin that reverse-geocodes (Geocoding API) to a street address. Needs `VITE_GOOGLE_MAPS_API_KEY`; without it, or if Maps/Places fails to load, it is a plain address field that still submits (no coordinates). `BookingDialog` passes `customLabel="Custom address"`.
 - **PhotoCollage** — review photo display.
 
 ## Gotchas

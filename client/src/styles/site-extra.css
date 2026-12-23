@@ -26,6 +26,15 @@
   color: var(--text-primary);
 }
 .sm-site .sm-location-custom .location-map-container { border-radius: 16px; overflow: hidden; }
+.sm-site .sm-location-custom .location-picker-search { margin-bottom: 10px; }
+.sm-site .sm-location-custom .location-picker-hint { margin: 6px 2px 0; font-size: 0.85rem; color: var(--text-secondary, #6e6e73); }
+.sm-site .sm-location-custom .location-picker-error { margin: 6px 2px 0; font-size: 0.85rem; color: #BA160C; }
+.sm-site .sm-location-custom .location-map { width: 100%; height: 280px; }
+@media (max-width: 600px) {
+  .sm-site .sm-location-custom .location-map { height: 220px; }
+  .sm-site .sm-location-custom input[type="text"] { font-size: 16px; }
+}
+.sm-site .x-slot small.sm-location-address { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Stripe's submit button reuses the pill CTA. */
 .sm-site .x-pane form .x-cta { width: 100%; border: 0; cursor: pointer; }
