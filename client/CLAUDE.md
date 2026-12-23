@@ -18,6 +18,10 @@ The catch-all `*` route renders `AdminLoader`, which **posts the current `locati
 
 So the admin dashboard is reached by navigating to the secret admin URL. The token lives only in the in-memory axios instance — a full page reload re-verifies via the path. `AdminDashboard` loads all admin data in one `Promise.all` over `/events`, `/users`, `/reservations`, `/donations`, `/invoices` (all hitting the token-protected admin routers).
 
+## Redesigned site (Dec 2026)
+
+`/` ([pages/Home.jsx](src/pages/Home.jsx)) is the landing page ported from the approved mockup; `/private` renders the same page with the private-session booking dialog ([components/BookingDialog.jsx](src/components/BookingDialog.jsx)) open. Its styles are [styles/site.css](src/styles/site.css) (generated from the mockup's CSS, every rule scoped under `.sm-site`, so it does not leak into other pages) plus hand-written [styles/site-extra.css](src/styles/site-extra.css). Customer-facing prices live in [pricing.js](src/pricing.js) and must match `server/utils/bookingRules.js` (the server recalculates every amount). Other pages keep the older `App.css` look inside `.main-content`.
+
 ## Page conventions
 
 Pages are typically **multi-step wizards driven by local `useState`**. Example: `BookEvent` uses a `step` state (1=email → 2=name → 3=waiver → 4=payment → 5=done) and renders one block per step with a `step-indicator`. Follow this pattern (local state, conditional blocks) rather than introducing a state-management library.
