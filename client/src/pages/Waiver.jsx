@@ -33,7 +33,7 @@ function Waiver() {
       </Link>
       <h1>Sign Waiver</h1>
       <p style={{ color: "#6b7280", marginBottom: 24 }}>
-        Please sign our liability waiver before your sauna session.
+        Please read and sign our Waiver, Release & Booking Terms before your session.
       </p>
 
       {error && <p style={{ color: "#dc2626", marginBottom: 16 }}>{error}</p>}
