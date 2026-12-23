@@ -265,7 +265,13 @@ function AdminDashboard() {
           <strong>{request.customer.name} — {request.eventDeleted ? 'deleted' : ['cancelled', 'cancelling'].includes(request.eventCancellationState) ? request.eventCancellationState : request.status}</strong>
           <p>{request.autoApproved && <strong>Test card auto-approved. </strong>}{request.customer.email} | {request.customer.phone}</p>
           <p>{new Date(request.start).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })} San Francisco time — {request.duration} hours, {request.tentCount} tent(s)</p>
-          <p>{request.location.name} — {request.location.address} | ${(request.amountCents / 100).toFixed(2)}</p>
+          <p>{request.location.name} — {request.location.address}</p>
+          <p>Session ${((request.sessionAmountCents ?? request.amountCents) / 100).toFixed(2)} + tip ${((request.tipCents || 0) / 100).toFixed(2)} = <strong>${(request.amountCents / 100).toFixed(2)}</strong></p>
+          {request.eventInfo?.occasion && <div style={{ background: '#f9fafb', borderLeft: '3px solid #999', padding: '8px 12px', margin: '8px 0' }}>
+            <p><strong>{request.eventInfo.occasionType}</strong> · {request.eventInfo.groupSize} people{request.eventInfo.heardAbout && <> · heard via {request.eventInfo.heardAbout}</>}</p>
+            <p style={{ whiteSpace: 'pre-wrap' }}>{request.eventInfo.occasion}</p>
+            {request.eventInfo.notes && <p style={{ whiteSpace: 'pre-wrap' }}><em>Anything else:</em> {request.eventInfo.notes}</p>}
+          </div>}
           <p>Respond by {new Date(request.deadline).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })} San Francisco time</p>
           {request.lastError && <p role="alert">{request.lastError}</p>}
           {request.status === 'confirmed' && !request.eventDeleted && !['cancelled', 'cancelling'].includes(request.eventCancellationState) && <button className="btn btn-danger" onClick={async () => {

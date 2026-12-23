@@ -1,0 +1,33 @@
+/* Additions to the generated mockup styles (site.css) for the live React site. */
+.sm-site {
+  min-height: 100vh;
+  --x-banner: 0px; /* the mockup's preview banner is not part of the live site */
+}
+/* Keep the older global App.css rules (headings in brand red, list resets) out of the redesign. */
+.sm-site h1, .sm-site h2, .sm-site h3, .sm-site h4, .sm-site h5 { color: inherit; margin-bottom: 0; }
+.sm-site [hidden] { display: none !important; }
+.sm-site .x-waiver h4 { margin-bottom: 8px; }
+.sm-site .x-waiver h5 { margin-top: 12px; }
+
+/* Upcoming public events listed in the community callout. */
+.sm-site .sm-events dd { display: flex; justify-content: flex-end; align-items: center; }
+.sm-site .sm-events .x-cta { min-height: 36px; padding: 0 16px; }
+
+/* Custom location search inside the booking dialog (Google Maps or a typed address). */
+.sm-site .sm-location-custom { margin-top: 8px; }
+.sm-site .sm-location-custom input[type="text"] {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke-primary);
+  background: var(--fill-primary-on);
+  font: var(--type-body);
+  color: var(--text-primary);
+}
+.sm-site .sm-location-custom .location-map-container { border-radius: 16px; overflow: hidden; }
+
+/* Stripe's submit button reuses the pill CTA. */
+.sm-site .x-pane form .x-cta { width: 100%; border: 0; cursor: pointer; }
+.sm-site .x-pane form .x-cta:disabled { opacity: 0.5; cursor: default; }
+.sm-site fieldset:disabled .x-slot { cursor: default; opacity: 0.6; }

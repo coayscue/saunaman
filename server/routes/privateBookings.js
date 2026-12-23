@@ -2,6 +2,8 @@ const { DateTime } = require("luxon");
 const { busy: googleBusy } = require("../utils/googleCalendar");
 const router = require("express").Router();
 const Event = require("../models/Event");
+const { createSameDayRule, sameLocation } = require("../utils/sameDayLocation");
+const sameDayRule = () => createSameDayRule({ Event, Request: require("../models/BookingRequest") });
 // Locations list (5 SF locations near water)
 const LOCATIONS = [
   {
@@ -46,8 +48,9 @@ router.get("/locations", (req, res) => {
   res.json(LOCATIONS);
 });
 
-// GET available locations for a specific date
-// If any private event exists on that date, only return that location
+// GET available locations for a specific date.
+// One location per day: a confirmed private event or an active booking request
+// (pending, approving, or an unexpired checkout hold) fixes that day's location.
 router.get("/available-locations", async (req, res) => {
   try {
     const { date } = req.query;
@@ -55,28 +58,12 @@ router.get("/available-locations", async (req, res) => {
 
     const day = DateTime.fromISO(date, { zone: "America/Los_Angeles" }).startOf("day");
     if (!day.isValid) return res.status(400).json({ error: "Invalid date" });
-    const dayStart = day.toJSDate();
-    const dayEnd = day.endOf("day").toJSDate();
 
-    const existingEvents = await Event.find({
-      type: "private",
-      date: { $gte: dayStart, $lte: dayEnd },
-      booked: true,
-    });
-
-    if (
-      existingEvents.length > 0 &&
-      existingEvents[0].location &&
-      existingEvents[0].location.name
-    ) {
-      // Only show the location that's already booked for this day
-      const lockedLocation = LOCATIONS.find(
-        (l) => l.name === existingEvents[0].location.name,
-      );
-      res.json(lockedLocation ? [lockedLocation] : LOCATIONS);
-    } else {
-      res.json(LOCATIONS);
-    }
+    const locked = await sameDayRule().dayLocation(day.toJSDate());
+    if (!locked) return res.json(LOCATIONS);
+    const preset = LOCATIONS.find((l) => sameLocation(l, locked));
+    // A custom spot already booked that day is returned flagged so the client sends it as a custom location.
+    res.json([preset ? { ...preset, locked: true } : { id: "custom", ...locked, custom: true, locked: true }]);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

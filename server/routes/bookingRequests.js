@@ -4,27 +4,53 @@ const Lock = require('../models/BookingSlotLock');
 const { stripe } = require('../utils/stripe');
 const { validateBooking } = require('../utils/bookingRules');
 const service = require('../utils/bookingRequests');
+const { createSameDayRule } = require('../utils/sameDayLocation');
+const sameDayMessage = 'We already have a session at another location that day. Pick the same location or another date.';
 module.exports = requireAdmin => {
   router.post('/', async (req, res) => {
     let request;
     try {
-      const details = validateBooking(req.body);
+      let details;
+      try { details = validateBooking(req.body); }
+      catch (e) { return res.status(400).json({ error: e.validation ? e.message : 'Check your booking details and try again.' }); }
       if (!await require('../utils/availability').isAllowed(details.start,details.end)) return res.status(409).json({error:'This time is outside current availability. Choose another slot.'});
       const { LOCATIONS } = require('./privateBookings');
       const location = req.body.locationId ? LOCATIONS.find(l => l.id === req.body.locationId) : { name: req.body.customLocationName || req.body.customLocation, address: req.body.customLocation };
       if (!location?.name || !location?.address || location.name.length > 300 || location.address.length > 500) return res.status(400).json({ error: 'Valid location required' });
-      request = await Request.create({ ...details, autoApproveTest: process.env.STRIPE_AUTO_APPROVE_TEST_BOOKINGS === 'true' && process.env.NODE_ENV !== 'production', customer: { name: req.body.name.trim(), email: req.body.email.trim().toLowerCase(), phone: req.body.phone.trim() }, location, duration: req.body.duration, tentCount: req.body.tentCount, deadline: new Date(Date.now()+15*60000) });
+      const rule = createSameDayRule({ Event: require('../models/Event'), Request });
+      if (await rule.conflictFor(details.start, location)) return res.status(409).json({ error: sameDayMessage });
+      request = await Request.create({ ...details, autoApproveTest: process.env.STRIPE_AUTO_APPROVE_TEST_BOOKINGS === 'true' && process.env.NODE_ENV !== 'production', customer: { name: req.body.name.trim(), email: req.body.email.trim().toLowerCase(), phone: req.body.phone.trim() }, location: { name: location.name, address: location.address }, duration: req.body.duration, tentCount: req.body.tentCount, deadline: new Date(Date.now()+15*60000) });
+      // Re-check after insert: if two requests for different places race, the earliest one keeps the day.
+      if (await rule.conflictFor(details.start, location)) { const error = new Error(sameDayMessage); error.status = 409; throw error; }
       await service.acquire(request);
       if (await service.localConflict(request) || (await require('../utils/googleCalendar').busy(request.start, request.end)).length) throw new Error('This time is unavailable');
       const intent = await service.intentFor(request);
       res.status(201).json({ requestId: request._id, clientSecret: intent.client_secret });
     } catch (e) {
       if (request) {
-        request.status = 'expiring'; await request.save();
+        request.status = 'expiring';
+        // No card was ever presented for this request, so skip the "request expired" customer email.
+        if (!request.paymentIntentId) request.noticeStatus = 'expired';
+        await request.save();
         // Worker reconciles any possibly-created intent before releasing locks.
       }
-      res.status(400).json({ error: 'Unable to request this time. Check details and availability, then try again.' });
+      res.status(e.status || 400).json({ error: e.status ? e.message : 'Unable to request this time. Check details and availability, then try again.' });
     }
+  });
+  // Lets the customer step back from the card form (e.g. to change the tip) without the
+  // abandoned checkout holding their own slot for 15 minutes. Proof of ownership is the
+  // PaymentIntent client secret, which only the browser that created the request has.
+  router.post('/:id/abandon', async (req, res) => {
+    try {
+      const request = await Request.findOne({ _id: req.params.id, status: 'checkout' });
+      if (!request?.paymentIntentId || typeof req.body.clientSecret !== 'string') return res.status(404).json({ error: 'Request not found' });
+      const intent = await stripe.paymentIntents.retrieve(request.paymentIntentId);
+      if (intent.client_secret !== req.body.clientSecret) return res.status(404).json({ error: 'Request not found' });
+      if (!['requires_payment_method', 'requires_confirmation'].includes(intent.status)) return res.status(409).json({ error: 'Payment is already in progress for this request.' });
+      const updated = await Request.findOneAndUpdate({ _id: request._id, status: 'checkout' }, { $set: { status: 'expiring', noticeStatus: 'expired' } }, { new: true });
+      if (updated) await service.processRequest(updated._id);
+      res.json({ status: 'released' });
+    } catch { res.status(503).json({ error: 'Unable to release this request. It will expire automatically within 15 minutes.' }); }
   });
   router.post('/:id/submitted', async (req, res) => {
     try {

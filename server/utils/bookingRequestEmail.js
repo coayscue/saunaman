@@ -6,9 +6,16 @@ async function notify(request) {
   const client = new Resend(process.env.RESEND_API_KEY);
   const date = new Date(request.start).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' });
   const review = `${process.env.APP_URL || 'http://localhost:3000'}${process.env.ADMIN_PATH || '/admin-secret-dashboard-254'}?request=${encodeURIComponent(request._id)}`;
-  const details = `<p>${escape(date)} (San Francisco time), ${escape(request.duration)} hours</p><p>${escape(request.location.name)} — ${escape(request.location.address)}</p><p>${escape(request.customer.name)} | ${escape(request.customer.email)} | ${escape(request.customer.phone)}</p><p>$${(request.amountCents / 100).toFixed(2)}</p>`;
+  const money = cents => `$${(cents / 100).toFixed(2)}`;
+  const session = request.sessionAmountCents ?? request.amountCents, tip = request.tipCents || 0;
+  const tents = `${escape(request.tentCount)} tent${request.tentCount === 2 ? 's' : ''}`;
+  const amounts = `<p>Session subtotal: ${money(session)}<br>Tip: ${money(tip)}<br><strong>Total: ${money(request.amountCents)}</strong></p>`;
+  const details = `<p>${escape(date)} (San Francisco time), ${escape(request.duration)} hours, ${tents}</p><p>${escape(request.location.name)} — ${escape(request.location.address)}</p><p>${escape(request.customer.name)} | ${escape(request.customer.email)} | ${escape(request.customer.phone)}</p>${amounts}`;
+  const info = request.eventInfo || {};
+  // The owner sees the customer's event details so they can judge the request before approving.
+  const eventDetails = info.occasion ? `<h3>About the event</h3><p><strong>Occasion:</strong> ${escape(info.occasionType)}<br><strong>Group size:</strong> ${escape(info.groupSize)} people${info.heardAbout ? `<br><strong>Heard about us:</strong> ${escape(info.heardAbout)}` : ''}</p><p><strong>What's the occasion?</strong><br>${escape(info.occasion).replace(/\n/g, '<br>')}</p>${info.notes ? `<p><strong>Anything else:</strong><br>${escape(info.notes).replace(/\n/g, '<br>')}</p>` : ''}` : '';
   if (stage === 'pending') {
-    const result = await client.emails.send({ from: 'Sauna Man SF <support@saunaman-sf.com>', to: ['support@saunaman-sf.com'], subject: `Booking request — ${date}`, html: `${details}<p>Respond by ${escape(request.deadline.toLocaleString('en-US', {timeZone:'America/Los_Angeles'}))} San Francisco time.</p><a href="${escape(review)}">Review request: approve or deny</a>` }, { idempotencyKey: `${request._id}-admin-pending` });
+    const result = await client.emails.send({ from: 'Sauna Man SF <support@saunaman-sf.com>', to: ['support@saunaman-sf.com'], subject: `Booking request — ${date}`, html: `${details}${eventDetails}<p>Respond by ${escape(request.deadline.toLocaleString('en-US', {timeZone:'America/Los_Angeles'}))} San Francisco time.</p><a href="${escape(review)}">Review request: approve or deny</a>` }, { idempotencyKey: `${request._id}-admin-pending` });
     if (result.error) throw new Error('Admin email delivery failed');
   }
   const message = stage === 'pending' ? 'Your timeslot and booking is under review we will get back to you shortly' : stage === 'confirmed' ? 'Your booking is confirmed and payment has been collected.' : `Your booking request was ${stage}. Your payment authorization has been released, or any captured payment has been fully refunded. Your bank may take time to reflect this.`;

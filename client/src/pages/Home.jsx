@@ -1,124 +1,287 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
-import logo from '../images/sauna_man_logo.png';
-import igLogo from '../images/ig_logo.webp';
-import PhotoCollage from '../components/PhotoCollage';
+import BookingDialog from '../components/BookingDialog';
+import { PACKAGES, MIN_PRICE, money } from '../pricing';
+import heroImg from '../images/site/hero_goldengate_group.jpg';
+import tentImg from '../images/site/tent_sauna_goldengate.jpg';
+import flyerImg from '../images/site/sauna_as_a_service_flyer.jpg';
+import ajImg from '../images/site/aj_portrait.jpg';
+import swimCrewImg from '../images/site/swim_crew_beach.jpg';
+import communityImg from '../images/site/beach_community_dog.jpg';
+import '../styles/site.css';
+import '../styles/site-extra.css';
 
-const UPLOADS_BASE = import.meta.env.PROD
-  ? 'https://api.saunaman-sf.com'
-  : 'http://localhost:5001';
+const INSTAGRAM = 'https://www.instagram.com/saunamansf/';
+const BOOK_LABEL = `Book a Private Session — from ${money(MIN_PRICE)}`;
 
-function Home() {
+const FAQ = [
+  ['What should I bring?', 'Swimsuit, towel, warm layers and sandals.'],
+  ['Do I have to plunge?', 'No, the cold dip is always optional.'],
+  ['Where do you set up?', 'On the San Francisco waterfront; we confirm the spot when you book.'],
+  ['What about weather?', "We run in fog and wind; we'll reschedule for unsafe conditions."],
+  ['Is there a waiver?', 'waiver'],
+  ['How is a private session billed?', 'Hourly, with a 2-hour minimum: 1 Tent is $250/hour ($500 minimum), 2 Tents $350/hour ($700 minimum). Tips are optional and go to the crew.'],
+  ['What if we stay longer?', 'Extra time is billed at the hourly rate to the card on file, in hourly increments.'],
+  ['How far ahead should I book?', 'Weekends fill first, so 1–2 weeks ahead is best.'],
+];
+
+function Stars({ count = 5, label }) {
+  return <span className="x-stars" aria-label={label}>{'★'.repeat(count)}</span>;
+}
+
+const formatEventDate = date => new Date(date).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// Landing page from the approved Dec 2026 redesign. `bookingOnLoad` opens the private
+// session booking dialog right away (used by /private); closing it there returns home.
+function Home({ bookingOnLoad = false }) {
+  const navigate = useNavigate();
+  const [booking, setBooking] = useState({ open: bookingOnLoad, pkg: null });
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     api.get('/events?type=public')
       .then(res => {
         const cutoff = new Date(Date.now() - 4 * 60 * 60 * 1000);
-        const filtered = res.data.filter(e => new Date(e.date) >= cutoff);
-        setEvents(filtered);
+        setEvents(res.data.filter(e => new Date(e.date) >= cutoff).sort((a, b) => new Date(a.date) - new Date(b.date)));
       })
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
+      .catch(() => {});
     api.get('/reviews').then(res => setReviews(res.data)).catch(() => {});
   }, []);
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      weekday: 'short', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    });
+  const openBooking = pkg => e => { e?.preventDefault(); setBooking({ open: true, pkg: pkg || null }); };
+  const closeBooking = () => {
+    setBooking(b => ({ ...b, open: false }));
+    if (bookingOnLoad) navigate('/');
   };
 
-  if (loading) return <p>Loading events...</p>;
+  const avg = reviews.length ? reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length : 0;
+  const avgLabel = avg.toFixed(1);
+  const quoted = reviews.filter(r => r.text?.trim()).slice(0, 6);
 
   return (
-    <div style={{ maxWidth: '80%', margin: '0 auto' }}>
-      <img src={logo} alt="Sauna Man" style={{ maxWidth: 'min(300px, 40vw)', display: 'block', margin: '0 auto 8px' }} />
-      <PhotoCollage />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-        <a href="https://www.instagram.com/saunamansf/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#ffffff', color: '#BA160C', border: '2px solid #BA160C' }}>
-            <img src={igLogo} alt="Instagram" width="28" height="28" style={{ borderRadius: 4 }} />
-            Follow Us
-          </button>
-        </a>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          <Link to="/donate" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary" style={{ background: '#ffffff', color: '#BA160C', border: '2px solid #BA160C', display: 'flex', alignItems: 'center', gap: 10 }}><span>💵</span><span>Pay Us</span></button>
-          </Link>
-          <Link to="/waiver" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary" style={{ background: '#ffffff', color: '#BA160C', border: '2px solid #BA160C', display: 'flex', alignItems: 'center', gap: 10 }}><span>📄</span><span>Sign the Waiver</span></button>
-          </Link>
-        </div>
-      </div>
-      <h1 style={{ textAlign: 'center' }}>Private Events</h1>
-      <div style={{ marginBottom: 32, display: 'flex', justifyContent: 'center' }}>
-        <Link to="/private" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-primary" style={{ background: '#ffffff', color: '#BA160C', border: '2px solid #BA160C', display: 'flex', alignItems: 'center', gap: 10 }}><span>🎉</span><span>Book a Private Event</span></button>
-        </Link>
-      </div>
-      <h1 style={{ textAlign: 'center' }}>Sauna & Plunge Events</h1>
-      {events.length === 0 ? (
-        <p style={{ color: '#aaa' }}>No public events available right now. Check back soon!</p>
-      ) : (
-        <div className="events-grid">
-          {events.map(event => (
-            <div key={event._id} className="event-card">
-              <h3>{event.name}</h3>
-              <p className="date">{formatDate(event.date)}</p>
-              <p>Capacity: {event.max_capacity}</p>
-              <p className="price">${event.price}</p>
-              {event.booked ? (
-                <span className="booked-tag">Fully Booked</span>
-              ) : (
-                <Link to={`/book/${event._id}`}>
-                  <button className="btn btn-primary" style={{ marginTop: 12 }}>Book Now</button>
-                </Link>
-              )}
+    <div className="sm-site">
+      <div className="page" id="top">
+        <header className="x-topnav">
+          <a className="x-logo" href="#top">SAUNA MAN</a>
+          <nav className="x-topnav__links" aria-label="Main">
+            <a href="#how">How it works</a>
+            <a href="#private">Private events</a>
+            <a href="#community">Community</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <a className="x-cta" href="#book" onClick={openBooking()}>Book now</a>
+        </header>
+
+        <main className="main">
+          <section className="hero">
+            <img className="hero__img" src={heroImg} alt="A group in swimsuits on the grass by the Bay, the Golden Gate Bridge behind them" style={{ objectPosition: '50% 88%' }} />
+            <div className="hero__copy">
+              <p className="hero__eyebrow">Beach sauna · Bay plunge · San Francisco</p>
+              <h1>Here to warm the athletes and artists of the Bay.</h1>
+              <p className="hero__sub">We set up a sauna tent on the SF waterfront for your group. Sweat, plunge in the Bay, repeat.</p>
+              <div className="x-ctas">
+                <a className="x-cta x-cta--light" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
+                <a className="x-cta x-cta--ghost" href="#how">See how it works</a>
+              </div>
+              <p className="hero__meta">
+                {reviews.length > 0 && <><Stars count={Math.round(avg)} label={`${avgLabel} out of 5 stars`} /> {avgLabel} from guests · </>}
+                1,000+ on Instagram
+              </p>
             </div>
-          ))}
-        </div>
-      )}
-      {reviews.length > 0 && (() => {
-        const avg = (reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length).toFixed(1);
-        return (
-          <div style={{ marginTop: 40 }}>
-            <h2>Reviews</h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-              <span style={{ color: '#f59e0b', fontSize: '1.3rem' }}>{'★'.repeat(Math.round(avg))}{'☆'.repeat(5 - Math.round(avg))}</span>
-              <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{avg}</span>
-              <span style={{ color: '#6b7280' }}>({reviews.length} review{reviews.length !== 1 ? 's' : ''})</span>
+          </section>
+
+          <section className="section" id="how">
+            <div className="head">
+              <p className="head__eyebrow">How it works</p>
+              <h2>Sweat, plunge, repeat.</h2>
+              <p className="head__sub">The whole ritual, set up on the water for your group.</p>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {reviews.map(r => (
-                <div key={r._id} style={{ border: '1px solid #e5e7eb', borderRadius: 10, padding: '14px 16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <strong>{r.name}</strong>
-                    <span style={{ color: '#f59e0b' }}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span>
-                  </div>
-                  {r.text && <p style={{ color: '#374151', margin: '4px 0 8px' }}>{r.text}</p>}
-                  {r.photos?.length > 0 && (
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                      {r.photos.map((photo, i) => (
-                        <img
-                          key={i}
-                          src={`${UPLOADS_BASE}/uploads/reviews/${photo}`}
-                          alt={`Review photo ${i + 1}`}
-                          style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+            <div className="steps">
+              {[['01', 'Heat', 'Sweat', 'Heat up in our beach tent sauna.'], ['02', 'Cold', 'Plunge', 'A cold dip in the Bay. Always optional.'], ['03', 'Again', 'Repeat', 'Warm back up, hang out, do it again.']].map(([num, eyebrow, title, text]) => (
+                <article className="step" key={num}>
+                  <div className="step__intro"><p className="step__num">{num}</p><p className="step__eyebrow">{eyebrow}</p></div>
+                  <div><h3>{title}</h3><p>{text}</p></div>
+                </article>
               ))}
             </div>
-          </div>
-        );
-      })()}
+            <div className="cards">
+              <div>
+                <h3>Included with every private session</h3>
+                <p>Your private sauna tent, set up near the water on the SF waterfront.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="section" id="private">
+            <div className="head">
+              <p className="head__eyebrow">Private sessions &amp; pricing</p>
+              <h2>Your own sauna on the Bay, for up to 40.</h2>
+              <p className="head__sub">Billed by the hour with a 2-hour minimum. Stay longer if the fog rolls in nicely.</p>
+            </div>
+            <div className="x-split">
+              <figure className="x-photo x-photo--tall">
+                <img src={tentImg} alt="The black tent sauna on the grass, the Golden Gate in fog behind it" />
+              </figure>
+              <div className="x-stack">
+                <div className="cards">
+                  {Object.values(PACKAGES).map(p => {
+                    const twoHours = p.rate * 2;
+                    return (
+                      <div className="x-pkg" key={p.tents} onClick={openBooking(p.tents)}>
+                        <h3>{p.name}</h3>
+                        <p className="x-price">{money(twoHours)}</p>
+                        <p className="fineprint">2-hour minimum · {money(p.rate)}/hr after</p>
+                        <p>{p.people} <small className="pill">About {money(Math.round(twoHours / p.max))}–{money(Math.round(twoHours / p.comfortable))} a person for 2 hrs</small></p>
+                        <p className="fineprint">{p.cozy}</p>
+                        <button type="button" className="x-cta x-cta--quiet" onClick={e => { e.stopPropagation(); openBooking(p.tents)(e); }}>Choose {p.name}</button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="breakdown">
+                  <dl>
+                    {[2, 3, 4].map(h => (
+                      <div className="row" key={h}>
+                        <dt>{h} hours <small>{h === 2 ? 'Minimum · ' : ''}1 Tent / 2 Tents</small></dt>
+                        <dd>{money(PACKAGES[1].rate * h)} / {money(PACKAGES[2].rate * h)}</dd>
+                      </div>
+                    ))}
+                    <div className="row"><dt>Sat &amp; Sun</dt><dd>9 AM–8 PM</dd></div>
+                    <div className="row"><dt>Weekdays</dt><dd>5–9 PM</dd></div>
+                  </dl>
+                </div>
+                <div className="x-ctas">
+                  <a className="x-cta" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section" id="who">
+            <div className="head">
+              <p className="head__eyebrow">Sauna as a Service</p>
+              <h2>For any crew that's earned a good sweat.</h2>
+            </div>
+            <div className="x-split">
+              <figure className="x-photo">
+                <img src={flyerImg} alt="Sauna as a Service flyer listing the kinds of events Sauna Man hosts" loading="lazy" />
+              </figure>
+              <div className="cards">
+                <div>
+                  <h3>Teams &amp; holiday parties</h3>
+                  <p className="quote">Some bosses get their team to drink the Kool-Aid. Others book a sauna and let them sweat it out.</p>
+                </div>
+                <div><h3>Birthdays &amp; celebrations</h3><p>Raise a toast between rounds of heat and cold.</p></div>
+                <div><h3>Run, swim &amp; cycling clubs</h3><p>The best post-workout hang on the waterfront.</p></div>
+                <div><h3>Athletic recovery</h3><p>Heat and cold water after race day.</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section" id="aj">
+            <div className="x-split x-split--even">
+              <figure className="x-photo x-photo--square">
+                <img src={ajImg} alt="AJ, smiling with a thumbs up on the beach, the Golden Gate behind him" loading="lazy" />
+              </figure>
+              <div className="x-letter">
+                <p className="head__eyebrow">Meet AJ</p>
+                <blockquote>
+                  Two years ago I moved to San Francisco from Chicago with a few goals: stay a full year without chickening out, and finish my first Ironman. Somewhere along the way I fell for cold Bay swims and the people who show up for them. Sauna Man is how I bring heat, cold water and community together.
+                </blockquote>
+                <cite>— AJ, founder</cite>
+              </div>
+            </div>
+          </section>
+
+          <section className="section" id="community">
+            <div className="head">
+              <p className="head__eyebrow">Community</p>
+              <h2>A year of Fridays with the Salty Dogs.</h2>
+              <p className="head__sub">Weekly swims with Salty Dogs Club SF, Ocean Beach sunset sauna socials with Bare Ritual Sauna, and pancakes + sauna rides with Let's Go Cycling Club.</p>
+            </div>
+            <div className="x-strip">
+              <img src={swimCrewImg} alt="The swim crew in swimsuits and wetsuits, smiling on a beach by a pier" loading="lazy" />
+              <img src={communityImg} alt="People and a dog hanging out on beach towels" loading="lazy" />
+            </div>
+            <p className="x-partners" aria-label="Community partners">
+              <span>Salty Dogs Club SF</span><span>Bare Ritual Sauna</span><span>Let's Go Cycling Club</span>
+            </p>
+            <aside className="callout" aria-label="Upcoming events" id="events">
+              <p className="callout__head">Upcoming events</p>
+              {events.length === 0 ? (
+                <p className="callout__lead"><strong>Next community session:</strong> dates drop on Instagram first.</p>
+              ) : (
+                <div className="breakdown sm-events">
+                  <dl>
+                    {events.map(event => (
+                      <div className="row" key={event._id}>
+                        <dt>{event.name}<small>{formatEventDate(event.date)} · {money(event.price)}</small></dt>
+                        <dd>{event.booked ? <span className="chip">Fully booked</span> : <Link className="x-cta x-cta--quiet" to={`/book/${event._id}`}>Book</Link>}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+              <div className="x-ctas">
+                <a className="link" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Follow @saunamansf</a>
+              </div>
+            </aside>
+          </section>
+
+          {quoted.length > 0 && (
+            <section className="section" id="reviews">
+              <div className="head">
+                <p className="head__eyebrow"><span className="x-stars" aria-hidden="true">{'★'.repeat(Math.round(avg))}</span> {avgLabel} from guests</p>
+                <h2>What guests say after the plunge.</h2>
+              </div>
+              <div className="cards">
+                {quoted.map(r => (
+                  <div key={r._id}>
+                    <Stars count={r.stars} label={`${r.stars} stars`} />
+                    <p className="quote">"{r.text.trim()}"</p>
+                    <p className="fineprint">{r.name}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="section" id="faq">
+            <div className="head">
+              <p className="head__eyebrow">FAQ</p>
+              <h2>Good to know before you go.</h2>
+            </div>
+            <div className="x-faq">
+              {FAQ.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  {a === 'waiver'
+                    ? <p>Yes, everyone signs a quick <Link className="link" to="/waiver">online waiver</Link> before the session.</p>
+                    : <p>{a}</p>}
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className="x-band" aria-label="Book">
+            <h2>Bring the people. We'll bring the heat.</h2>
+            <p>Private sessions for up to 40, from {money(MIN_PRICE)} for the 2-hour minimum.</p>
+            <a className="x-cta x-cta--light" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
+          </section>
+        </main>
+
+        <footer className="foot">
+          <p><strong>Sauna Man Contrast Therapy</strong> · San Francisco · <a className="link" href="mailto:support@saunaman-sf.com">support@saunaman-sf.com</a> · <a className="link" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram @saunamansf</a></p>
+          <nav aria-label="Footer">
+            <Link to="/waiver">Sign the waiver</Link>
+            <Link to="/donate">Pay for a session</Link>
+          </nav>
+        </footer>
+      </div>
+
+      <BookingDialog open={booking.open} initialPackage={booking.pkg} onClose={closeBooking} />
     </div>
   );
 }
