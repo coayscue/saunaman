@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateBooking, sessionCents, validateTip, verifyIntent, OCCASION_TYPES, HEARD_ABOUT } = require('../utils/bookingRules');
+const { validateBooking, sessionCents, validateTip, tipFromChoice, verifyIntent, OCCASION_TYPES, HEARD_ABOUT } = require('../utils/bookingRules');
 const { createSameDayRule, sameLocation, locationKey } = require('../utils/sameDayLocation');
 
 function valid(overrides = {}) {
@@ -24,22 +24,33 @@ test('hourly pricing with a 2-hour minimum: $250/hr for 1 tent, $350/hr for 2 te
   assert.throws(() => validateBooking(valid({ tentCount: 3 })), /Invalid session/);
 });
 
-test('optional tip is whole cents from $0 up to 100% of the session subtotal and is added to the total', () => {
-  assert.equal(validateTip(undefined, 50000), 0);
-  assert.equal(validateTip(0, 50000), 0);
-  assert.equal(validateTip(50000, 50000), 50000);
-  const tipped = validateBooking(valid({ tipCents: 9000 })); // 18% of $500
-  assert.equal(tipped.sessionAmountCents, 50000);
-  assert.equal(tipped.tipCents, 9000);
-  assert.equal(tipped.amountCents, 59000);
-  const twoTents = validateBooking(valid({ tentCount: 2, duration: 4, groupSize: 30, tipCents: 140000 }));
-  assert.equal(twoTents.amountCents, 280000);
-  for (const tipCents of [-1, 50001, 10.5, '500', NaN, Infinity]) {
-    assert.throws(() => validateBooking(valid({ tipCents })), /Tip must be/, `tip ${tipCents} should be rejected`);
+test('checkout takes no tip: the total is the session price and a tip amount is refused', () => {
+  for (const tipCents of [undefined, null, '', 0]) {
+    const result = validateBooking(valid({ tipCents }));
+    assert.equal(result.tipCents, 0);
+    assert.equal(result.amountCents, 50000);
+  }
+  for (const tipCents of [9000, 1, -1, '500']) {
+    assert.throws(() => validateBooking(valid({ tipCents })), /after your session/, `tip ${tipCents} should be rejected`);
   }
 });
 
-test('payment verification expects session plus tip', () => {
+test('post-session tip is whole cents from $1 up to 100% of the session subtotal', () => {
+  assert.equal(validateTip(100, 50000), 100);
+  assert.equal(validateTip(50000, 50000), 50000);
+  for (const tipCents of [undefined, 0, 99, -1, 50001, 10.5, '500', NaN, Infinity]) {
+    assert.throws(() => validateTip(tipCents, 50000), /Tip must be/, `tip ${tipCents} should be rejected`);
+  }
+  assert.equal(tipFromChoice({ percent: 25 }, 50000), 12500);
+  assert.equal(tipFromChoice({ percent: 18 }, 50000), 9000);
+  assert.equal(tipFromChoice({ percent: 20 }, 105000), 21000);
+  assert.equal(tipFromChoice({ customCents: 2500 }, 50000), 2500);
+  assert.throws(() => tipFromChoice({ percent: 15 }, 50000), /18%, 20%, 25%/);
+  assert.throws(() => tipFromChoice({ customCents: 60000 }, 50000), /Tip must be/);
+  assert.throws(() => tipFromChoice({}, 50000), /Tip must be/);
+});
+
+test('payment verification: checkout tips on older requests count, post-session tips do not', () => {
   const request = { _id: 'r', paymentIntentId: 'pi', sessionAmountCents: 50000, tipCents: 7500, amountCents: 57500 };
   const intent = { id: 'pi', metadata: { bookingRequestId: 'r' }, amount: 57500, currency: 'usd', capture_method: 'manual' };
   verifyIntent(request, intent);
@@ -47,6 +58,8 @@ test('payment verification expects session plus tip', () => {
   assert.throws(() => verifyIntent({ ...request, amountCents: 50000 }, { ...intent, amount: 50000 }));
   // Requests created before tips existed still verify on their stored amount.
   verifyIntent({ _id: 'r', paymentIntentId: 'pi', amountCents: 45000 }, { ...intent, amount: 45000 });
+  // A tip paid after the session is its own payment, not part of the session authorization.
+  verifyIntent({ _id: 'r', paymentIntentId: 'pi', sessionAmountCents: 50000, amountCents: 50000, tipCents: 9000, tipPaidAt: new Date() }, { ...intent, amount: 50000 });
 });
 
 test('event info: occasion text, type, optional source and group size are validated and returned', () => {

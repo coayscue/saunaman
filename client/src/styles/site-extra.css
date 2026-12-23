@@ -40,3 +40,21 @@
 .sm-site .x-pane form .x-cta { width: 100%; border: 0; cursor: pointer; }
 .sm-site .x-pane form .x-cta:disabled { opacity: 0.5; cursor: default; }
 .sm-site fieldset:disabled .x-slot { cursor: default; opacity: 0.6; }
+
+/* Post-session tip page (/tip/:token). Reuses the booking dialog's tip buttons and breakdown rows. */
+.sm-site .sm-tip { max-width: 600px; margin: 0 auto; padding: 40px 0 80px; display: grid; gap: 24px; }
+.sm-site .sm-tip__card { display: grid; gap: 16px; padding: 24px; border-radius: 24px; background: var(--fill-tertiary); }
+.sm-site .sm-tip__card h1 { font: var(--type-title); }
+.sm-site .sm-tip__card .breakdown { max-width: none; }
+.sm-site .sm-tip__card .x-cta { width: 100%; }
+.sm-site .sm-tip__custom { max-width: 200px; }
+.sm-site .sm-tip__pay form .x-cta { width: 100%; border: 0; cursor: pointer; }
+.sm-site .sm-tip__pay form .x-cta:disabled { opacity: 0.5; cursor: default; }
+/* Review step on the tip page. */
+.sm-site .sm-stars { display: flex; gap: 6px; }
+.sm-site .sm-stars button { background: none; border: 0; padding: 0 2px; cursor: pointer; font-size: 2.4rem; line-height: 1; color: var(--fill-tertiary); filter: brightness(0.85); }
+.sm-site .sm-stars button.is-on { color: #f5a623; filter: none; }
+.sm-site .sm-tip__google { width: 100%; min-height: 56px; font-size: 1.1rem; justify-content: center; text-align: center; }
+.sm-site .sm-tip__copy { display: grid; gap: 8px; }
+.sm-site .sm-tip__quote { font-style: italic; white-space: pre-wrap; }
+.sm-site .sm-tip__ig { justify-self: start; }

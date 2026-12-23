@@ -10,7 +10,7 @@ const SECTIONS = [
   ['4. My responsibility', "I will follow the crew's instructions, limit my time in the heat, hydrate, exit if I feel unwell, and enter the water only within my ability. Cold-water entry is always optional. Guests under 18 need a parent or guardian to sign and attend."],
   ['5. Release', 'To the fullest extent allowed by law, I release Sauna Man, its owners, staff and agents from claims arising from my participation, except those caused by gross negligence or willful misconduct. This applies to me, my heirs and anyone claiming on my behalf.'],
   ['6. Property', 'I am responsible for my belongings and for any damage I or my guests cause to equipment.'],
-  ['7. Billing', 'Private sessions are billed hourly with a 2-hour minimum: $250 per hour for one tent and $350 per hour for two tents. My card is authorized when I book and charged once Sauna Man approves the booking. Time beyond the booked session is billed at the same hourly rate, in hourly increments, to the card on file. Tips are optional and go to the crew.'],
+  ['7. Billing', 'Private sessions are billed hourly with a 2-hour minimum: $250 per hour for one tent and $350 per hour for two tents. My card is authorized when I book and charged once Sauna Man approves the booking. Time beyond the booked session is billed at the same hourly rate, in hourly increments, to the card on file. Tips are optional, are not charged when I book, and are only paid if I choose to leave one using the link sent after my session.'],
   ['8. Agreement', 'This agreement covers this and future sessions. If any part is found unenforceable, the rest still applies. I have read it and sign voluntarily.'],
 ];
 

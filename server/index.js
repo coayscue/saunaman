@@ -79,6 +79,8 @@ app.use("/api/reservations", require("./routes/reservations").publicRouter);
 app.use("/api/payments", require("./routes/payments"));
 app.use("/api/private-bookings", require("./routes/privateBookings"));
 app.use("/api/reviews", require("./routes/reviews"));
+app.use("/api/tips", require("./routes/tips"));
+app.use("/api/session-reviews", require("./routes/sessionReviews").publicRouter);
 app.use("/api/donations", require("./routes/donations").publicRouter);
 app.use("/api/invoices", require("./routes/invoices").publicRouter);
 
@@ -101,6 +103,11 @@ app.use(
   "/api/invoices",
   requireAdmin,
   require("./routes/invoices").adminRouter,
+);
+app.use(
+  "/api/session-reviews",
+  requireAdmin,
+  require("./routes/sessionReviews").adminRouter,
 );
 
 // Error handler (must be after all routes)
@@ -140,10 +147,16 @@ async function sendPendingReviewEmails() {
           ((reservation.event.duration || 90) + 60) * 60 * 1000,
       );
       if (eventEnd < now) {
+        // Private bookings (reservation _id = booking request _id) also get an optional tip link.
+        const tipUrl =
+          reservation.event.type === "private"
+            ? await require("./utils/tips").tipLinkForReview(reservation._id)
+            : null;
         await sendReviewRequest(
           reservation.user,
           reservation.event,
           reservation,
+          tipUrl,
         );
         reservation.review_email_sent = true;
         await reservation.save();

@@ -4,7 +4,7 @@ import api from '../api';
 import StripePaymentForm from './StripePaymentForm';
 import LocationPicker, { inBayArea } from './LocationPicker';
 import { WaiverSections, WAIVER_AGREE_LABEL } from './LiabilityWaiver';
-import { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, TIP_PERCENTS, sessionPrice, tipCentsFor, money, moneyCents } from '../pricing';
+import { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, sessionPrice, money, moneyCents } from '../pricing';
 
 const ZONE = 'America/Los_Angeles';
 const STEPS = ['Package', 'Date & time', 'Your details', 'Review & pay', 'Confirmed'];
@@ -23,7 +23,6 @@ function initialState(pkg = 1) {
     step: 0, pkg, dur: 2, size: PACKAGES[pkg].comfortable,
     date: null, slot: null, locationId: null, customPlace: null, customMode: false,
     occasionType: '', heard: '', story: '', name: '', phone: '', email: '', notes: '', waiver: false,
-    tip: '0', tipCustom: '',
   };
 }
 
@@ -78,9 +77,8 @@ function BookingDialog({ open, initialPackage, onClose }) {
 
   const pkg = PACKAGES[s.pkg];
   const subtotal = sessionPrice(s.pkg, s.dur);
-  const tipCents = tipCentsFor(subtotal, s.tip, s.tipCustom);
-  const tipTooHigh = tipCents > subtotal * 100;
-  const totalCents = subtotal * 100 + tipCents;
+  // The card is authorized for the session price only; tipping happens after the session.
+  const totalCents = subtotal * 100;
   const monthKey = view.toFormat('yyyy-LL');
   const availabilityReady = slotsMonth === `${monthKey}-${s.dur}` && !availabilityError;
   const locations = dayLocations || allLocations;
@@ -217,7 +215,6 @@ function BookingDialog({ open, initialPackage, onClose }) {
   }
 
   async function createRequest() {
-    if (tipTooHigh) { setPayError('A tip can be at most the session subtotal.'); return; }
     setSubmitting(true); setPayError('');
     try {
       const { data } = await api.post('/private-booking-requests', {
@@ -230,7 +227,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
           ...(Number.isFinite(s.customPlace.lat) && Number.isFinite(s.customPlace.lng) ? { lat: s.customPlace.lat, lng: s.customPlace.lng } : {}),
         } : undefined,
         occasionType: s.occasionType, occasion: s.story.trim(), heardAbout: s.heard || undefined,
-        groupSize: s.size, notes: s.notes.trim() || undefined, tipCents,
+        groupSize: s.size, notes: s.notes.trim() || undefined,
       });
       setRequest({ id: data.requestId, clientSecret: data.clientSecret });
     } catch (err) {
@@ -276,10 +273,8 @@ function BookingDialog({ open, initialPackage, onClose }) {
     if (s.notes.trim()) rows.push(['Notes', '', s.notes.trim()]);
     return rows;
   }, [pkg, s, slotStart, location]);
-  const tipNote = s.tip === 'custom' ? 'Custom amount' : s.tip === '0' ? 'No tip' : `${s.tip}% of session subtotal`;
   const invoiceRows = totalLabel => [
     ['Session subtotal', money(subtotal), `${money(pkg.rate)}/hr × ${s.dur} hours`],
-    ['Tip', moneyCents(tipCents), tipNote],
     [totalLabel, moneyCents(totalCents), '', true],
   ];
 
@@ -318,7 +313,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
         </div>
 
         <div className="x-book__body" ref={bodyRef} onKeyDown={e => {
-          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !['checkbox', 'radio'].includes(e.target.type) && !['bk-size', 'bk-tip-custom'].includes(e.target.id) && !e.target.closest('.sm-location-custom')) { e.preventDefault(); next(); }
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !['checkbox', 'radio'].includes(e.target.type) && e.target.id !== 'bk-size' && !e.target.closest('.sm-location-custom')) { e.preventDefault(); next(); }
         }}>
           {/* 1 Package */}
           <section className="x-pane" data-pane="0" hidden={s.step !== 0}>
@@ -496,37 +491,16 @@ function BookingDialog({ open, initialPackage, onClose }) {
           <section className="x-pane" data-pane="3" hidden={s.step !== 3}>
             <h3 tabIndex={-1}>Review &amp; pay</h3>
             <Rows rows={summaryRows} />
-            <fieldset className="x-group x-tip" disabled={!!request}>
-              <legend>Add a tip for your Sauna Man crew</legend>
-              <div className="x-tips" role="group" aria-label="Tip amount">
-                <button type="button" className="x-slot" aria-pressed={s.tip === '0'} onClick={() => set({ tip: '0' })}><span>No tip</span></button>
-                {TIP_PERCENTS.map(pct => (
-                  <button type="button" key={pct} className="x-slot" aria-pressed={s.tip === String(pct)} onClick={() => set({ tip: String(pct) })}>
-                    <span>{pct}%</span><small>{moneyCents(tipCentsFor(subtotal, String(pct)))}</small>
-                  </button>
-                ))}
-                <button type="button" className="x-slot" aria-pressed={s.tip === 'custom'} onClick={() => { set({ tip: 'custom' }); setTimeout(() => document.getElementById('bk-tip-custom')?.focus(), 0); }}><span>Custom</span></button>
-              </div>
-              {s.tip === 'custom' && (
-                <div className="x-field">
-                  <label htmlFor="bk-tip-custom">Custom tip ($)</label>
-                  <input className="x-input" id="bk-tip-custom" inputMode="decimal" autoComplete="off" placeholder="0" value={s.tipCustom}
-                    aria-invalid={tipTooHigh} onChange={e => set({ tipCustom: e.target.value.replace(/[^0-9.]/g, '') })} />
-                  <p className="x-err" aria-live="polite">{tipTooHigh ? `A tip can be at most the session subtotal (${money(subtotal)}).` : ''}</p>
-                </div>
-              )}
-              <p className="x-hint">Calculated on the session subtotal. Tips go to the crew.</p>
-            </fieldset>
             <Rows rows={invoiceRows('Total')} />
             <div className="x-group" ref={payRef}>
-              <p className="x-hint">Your card is authorized now and charged only once we approve your booking. Requests we can't confirm within 24 hours are released automatically.</p>
+              <p className="x-hint">Your card is authorized now and charged only once we approve your booking. Requests we can't confirm within 24 hours are released automatically. Tipping is optional and happens after your session: we'll email you a link.</p>
               {payError && <p className="x-err" role="alert">{payError}</p>}
               {request && (
                 <>
                   <StripePaymentForm authorizeOnly clientSecret={request.clientSecret} appearance={STRIPE_APPEARANCE}
                     buttonLabel={`Authorize ${moneyCents(totalCents)} and request booking`} buttonClassName="x-cta" buttonStyle={{ marginTop: 20, width: '100%' }}
                     onSuccess={handleAuthorized} onError={setPayError} />
-                  <p><button type="button" className="x-textbtn" onClick={releaseHold}>Change tip</button></p>
+                  <p><button type="button" className="x-textbtn" onClick={releaseHold}>Edit before paying</button></p>
                 </>
               )}
             </div>
@@ -554,7 +528,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
             <small>{s.dur} hrs · {s.size} people</small>
           </div>
           <button type="button" className="x-cta x-cta--quiet" hidden={s.step === 0 || s.step === 4} onClick={() => (request ? releaseHold() : show(s.step - 1))}>Back</button>
-          {!hideNext && <button type="button" className="x-cta" disabled={submitting || (s.step === 3 && tipTooHigh)} onClick={next}>{nextLabel}</button>}
+          {!hideNext && <button type="button" className="x-cta" disabled={submitting} onClick={next}>{nextLabel}</button>}
         </div>
       </div>
     </div>

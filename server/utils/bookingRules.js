@@ -21,11 +21,28 @@ function sessionCents(tentCount, duration) {
   return pkg.rateCents * duration;
 }
 
-// Tip is optional, a whole number of cents, and at most 100% of the session subtotal.
+// Tips are given after the session (see utils/tips.js), never at checkout.
+const TIP_PERCENTS = [18, 20, 25];
+const DEFAULT_TIP_PERCENT = 20;
+const MIN_TIP_CENTS = 100;
+// A post-session tip is a whole number of cents, at least $1 and at most 100% of the session subtotal.
 function validateTip(tipCents, subtotalCents) {
-  if (tipCents === undefined || tipCents === null || tipCents === '') return 0;
-  if (!Number.isInteger(tipCents) || tipCents < 0 || tipCents > subtotalCents) throw validationError('Tip must be a whole number of cents between $0 and the session subtotal');
+  if (!Number.isInteger(tipCents) || tipCents < MIN_TIP_CENTS || tipCents > subtotalCents) throw validationError(`Tip must be between $${(MIN_TIP_CENTS / 100).toFixed(2)} and the session subtotal ($${(subtotalCents / 100).toFixed(2)})`);
   return tipCents;
+}
+// Resolves the customer's choice (15, 18, 20 percent of the session subtotal, or a custom amount in cents).
+function tipFromChoice({ percent, customCents } = {}, subtotalCents) {
+  if (percent !== undefined && percent !== null) {
+    if (!TIP_PERCENTS.includes(percent)) throw validationError('Choose 18%, 20%, 25% or a custom amount');
+    return validateTip(Math.round(subtotalCents * percent / 100), subtotalCents);
+  }
+  return validateTip(customCents, subtotalCents);
+}
+// Checkout no longer takes a tip. Older cached pages send tipCents: 0, which is fine;
+// a real tip amount is refused so the card is never authorized for more than the page showed.
+function rejectCheckoutTip(tipCents) {
+  if (tipCents === undefined || tipCents === null || tipCents === '' || tipCents === 0) return;
+  throw validationError('Tips are now given after your session, not at checkout. Refresh the page and try again.');
 }
 
 function validateEventInfo(body, tentCount) {
@@ -47,9 +64,9 @@ function validateBooking(body) {
   if (!name?.trim() || name.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') || email.length > 254 || !phone?.trim() || phone.length > 60 || waiverAccepted !== true) throw validationError('Customer details and accepted waiver are required');
   if (![1, 2].includes(tentCount) || !DURATIONS.includes(duration) || !start.isValid || start.toMillis() - Date.now() < 36 * 3600000 || start.minute || start.second || start.millisecond) throw validationError('Invalid session or less than 36 hours notice');
   const sessionAmountCents = sessionCents(tentCount, duration);
-  const tipCents = validateTip(body.tipCents, sessionAmountCents);
+  rejectCheckoutTip(body.tipCents);
   const eventInfo = validateEventInfo(body, tentCount);
-  return { start: start.toJSDate(), end: start.plus({ hours: duration }).toJSDate(), sessionAmountCents, tipCents, amountCents: sessionAmountCents + tipCents, eventInfo };
+  return { start: start.toJSDate(), end: start.plus({ hours: duration }).toJSDate(), sessionAmountCents, tipCents: 0, amountCents: sessionAmountCents, eventInfo };
 }
 function lockKeys(start, end) {
   const keys = [];
@@ -58,7 +75,10 @@ function lockKeys(start, end) {
 }
 function verifyIntent(request, intent) {
   // Requests made before tips existed have no sessionAmountCents; their amount is the session price.
-  const expected = request.sessionAmountCents != null ? request.sessionAmountCents + (request.tipCents || 0) : request.amountCents;
+  // A checkout tip (older requests) was part of the authorization; a post-session tip (tipPaidAt set)
+  // is its own payment and never part of it.
+  const checkoutTip = request.tipPaidAt ? 0 : (request.tipCents || 0);
+  const expected = request.sessionAmountCents != null ? request.sessionAmountCents + checkoutTip : request.amountCents;
   if (expected !== request.amountCents || intent.id !== request.paymentIntentId || intent.metadata?.bookingRequestId !== request._id || intent.amount !== request.amountCents || intent.currency !== 'usd' || intent.capture_method !== 'manual') throw new Error('Payment does not match request');
 }
 function decisionDeadline(intent, now = Date.now()) {
@@ -71,4 +91,4 @@ function shouldAutoApproveTest(intent, env = process.env) {
     intent.livemode === false && intent.status === 'requires_capture' &&
     card?.brand === 'visa' && card?.last4 === '4242';
 }
-module.exports = { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, sessionCents, validateTip, validateEventInfo, validateBooking, lockKeys, verifyIntent, decisionDeadline, shouldAutoApproveTest };
+module.exports = { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, TIP_PERCENTS, DEFAULT_TIP_PERCENT, MIN_TIP_CENTS, sessionCents, validateTip, tipFromChoice, rejectCheckoutTip, validateEventInfo, validateBooking, lockKeys, verifyIntent, decisionDeadline, shouldAutoApproveTest };

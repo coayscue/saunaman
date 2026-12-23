@@ -37,6 +37,48 @@ function AdminDashboard() {
     catch (err) { setRequestError(err.response?.data?.error || 'Unable to process decision'); }
     finally { setDeciding(''); }
   };
+  // After the session: mark it complete and email the customer an optional tip link.
+  const sendTipLink = async request => {
+    const again = !!request.tipLinkSentAt;
+    if (!window.confirm(again ? `Send ${request.customer.name} a new tip link? Earlier links keep working until they expire.` : `Mark this session complete and email ${request.customer.name} a thank-you with an optional tip link?`)) return;
+    setDeciding(request._id);
+    try { await api.post(`/private-booking-requests/${request._id}/complete`); await refreshRequests(); }
+    catch (err) { setRequestError(err.response?.data?.error || 'Unable to send the tip link'); }
+    finally { setDeciding(''); }
+  };
+  // A fresh tip link AJ can text the customer himself: the share sheet on phones, else the clipboard.
+  const [tipLinkNote, setTipLinkNote] = useState({});
+  const shareTipLink = async request => {
+    setDeciding(request._id);
+    try {
+      const { data } = await api.post(`/private-booking-requests/${request._id}/tip-link`);
+      const firstName = request.customer.name.trim().split(/\s+/)[0];
+      const text = `Hi ${firstName}, thanks for saunaing with us! If you'd like to tip the crew or leave a quick review, here's the link:`;
+      let note;
+      if (navigator.share && window.matchMedia?.('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: 'Sauna Man', text, url: data.url }); note = 'Shared.'; }
+        catch (e) { note = e?.name === 'AbortError' ? '' : null; }
+      }
+      if (note === undefined || note === null) {
+        try { await navigator.clipboard.writeText(`${text} ${data.url}`); note = 'Link copied. Paste it into a text to the customer.'; }
+        catch { window.prompt('Copy this tip link:', data.url); note = ''; }
+      }
+      setTipLinkNote(prev => ({ ...prev, [request._id]: note }));
+      await refreshRequests();
+    } catch (err) { setRequestError(err.response?.data?.error || 'Unable to create a tip link'); }
+    finally { setDeciding(''); }
+  };
+  const [sessionReviews, setSessionReviews] = useState([]);
+  const [reviewError, setReviewError] = useState('');
+  const refreshSessionReviews = async () => {
+    try { const { data } = await api.get('/session-reviews'); setSessionReviews(data); setReviewError(''); }
+    catch { setReviewError('Unable to load session reviews'); }
+  };
+  useEffect(() => { refreshSessionReviews(); }, []);
+  const setReviewApproved = async (review, approved) => {
+    try { const { data } = await api.patch(`/session-reviews/${review._id}`, { approved }); setSessionReviews(list => list.map(r => (r._id === data._id ? data : r))); }
+    catch (err) { setReviewError(err.response?.data?.error || 'Unable to update the review'); }
+  };
   const [tab, setTab] = useState('agenda');
   const [events, setEvents] = useState([]);
   const [users, setUsers] = useState([]);
@@ -267,7 +309,11 @@ function AdminDashboard() {
           <p>{new Date(request.start).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })} San Francisco time — {request.duration} hours, {request.tentCount} tent(s)</p>
           <p>{request.location?.name === 'Custom address' ? <><strong>Custom address:</strong> {request.location.address}</> : <>{request.location?.name} — {request.location?.address}</>}
             {' '}<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(Number.isFinite(request.location?.lat) && Number.isFinite(request.location?.lng) ? `${request.location.lat},${request.location.lng}` : request.location?.address || request.location?.name || '')}`} target="_blank" rel="noreferrer">(map)</a></p>
-          <p>Session ${((request.sessionAmountCents ?? request.amountCents) / 100).toFixed(2)} + tip ${((request.tipCents || 0) / 100).toFixed(2)} = <strong>${(request.amountCents / 100).toFixed(2)}</strong></p>
+          {request.tipCents > 0 && !request.tipPaidAt
+            ? <p>Session ${((request.sessionAmountCents ?? request.amountCents) / 100).toFixed(2)} + tip at checkout ${(request.tipCents / 100).toFixed(2)} = <strong>${(request.amountCents / 100).toFixed(2)}</strong></p>
+            : <p>Session <strong>${(request.amountCents / 100).toFixed(2)}</strong></p>}
+          {request.tipPaidAt && <p><strong>Tip after session: ${(request.tipCents / 100).toFixed(2)}</strong> (paid {new Date(request.tipPaidAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })})</p>}
+          {request.completedAt && !request.tipPaidAt && <p>Completed{request.tipLinkSentAt && <> · tip link sent {new Date(request.tipLinkSentAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })}</>}{request.tipLinkSentAt && !request.tipLinkActive && ' (expired)'}</p>}
           {request.eventInfo?.occasion && <div style={{ background: '#f9fafb', borderLeft: '3px solid #999', padding: '8px 12px', margin: '8px 0' }}>
             <p><strong>{request.eventInfo.occasionType}</strong> · {request.eventInfo.groupSize} people{request.eventInfo.heardAbout && <> · heard via {request.eventInfo.heardAbout}</>}</p>
             <p style={{ whiteSpace: 'pre-wrap' }}>{request.eventInfo.occasion}</p>
@@ -284,10 +330,30 @@ function AdminDashboard() {
               else setRequestError('Event is no longer active. Refresh requests.');
             } catch { setRequestError('Unable to load event'); }
           }}>Open event to cancel</button>}
+          {request.status === 'confirmed' && !request.eventDeleted && !['cancelled', 'cancelling'].includes(request.eventCancellationState)
+            && new Date(request.start).getTime() + request.duration * 3600000 <= Date.now() && !request.tipPaidAt && !(request.tipCents > 0)
+            && <>{' '}<button className="btn btn-primary" disabled={!!deciding} onClick={() => sendTipLink(request)}>{request.tipLinkSentAt ? 'Resend tip link' : 'Mark complete & send tip link'}</button>
+              {' '}<button className="btn" disabled={!!deciding} onClick={() => shareTipLink(request)}>Copy / share tip link</button>
+              {tipLinkNote[request._id] && <p role="status">{tipLinkNote[request._id]}</p>}</>}
           {request.status === 'pending' && <>
             <button className="btn btn-primary" disabled={!!deciding} onClick={() => decideRequest(request._id, 'approve')}>Approve and collect payment</button>{' '}
             <button className="btn btn-danger" disabled={!!deciding} onClick={() => decideRequest(request._id, 'deny')}>Deny and release payment hold</button>
           </>}
+        </div>)}
+      </section>
+
+      <section>
+        <h2>Session reviews</h2>
+        <p>Left by private-session guests on the tip page. Approved 5-star reviews with text appear on the homepage.</p>
+        {reviewError && <p role="alert">{reviewError}</p>}
+        <button className="btn" onClick={refreshSessionReviews}>Refresh reviews</button>
+        {sessionReviews.length === 0 && <p>No session reviews yet.</p>}
+        {sessionReviews.map(review => <div key={review._id} style={{ border: '1px solid #999', padding: 16, margin: '12px 0' }}>
+          <strong>{review.name}</strong> — <span aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+          {review.rating <= 3 && <em> (private feedback)</em>}
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.text || <em>No written review.</em>}</p>
+          <p>{new Date(review.createdAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })}</p>
+          <label><input type="checkbox" checked={!!review.approved} onChange={e => setReviewApproved(review, e.target.checked)} /> Approved</label>
         </div>)}
       </section>
 
