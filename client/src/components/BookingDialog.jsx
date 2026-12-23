@@ -81,7 +81,6 @@ function BookingDialog({ open, initialPackage, onClose }) {
   const tipCents = tipCentsFor(subtotal, s.tip, s.tipCustom);
   const tipTooHigh = tipCents > subtotal * 100;
   const totalCents = subtotal * 100 + tipCents;
-  const perPersonCents = Math.round(totalCents / Math.max(1, s.size));
   const monthKey = view.toFormat('yyyy-LL');
   const availabilityReady = slotsMonth === `${monthKey}-${s.dur}` && !availabilityError;
   const locations = dayLocations || allLocations;
@@ -281,7 +280,6 @@ function BookingDialog({ open, initialPackage, onClose }) {
   const invoiceRows = totalLabel => [
     ['Session subtotal', money(subtotal), `${money(pkg.rate)}/hr × ${s.dur} hours`],
     ['Tip', moneyCents(tipCents), tipNote],
-    ['Per person', moneyCents(perPersonCents), `${moneyCents(totalCents)} ÷ ${s.size}`],
     [totalLabel, moneyCents(totalCents), '', true],
   ];
 
@@ -553,7 +551,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
         <div className="x-book__foot">
           <div className="x-total" aria-live="polite" hidden={s.step === 4}>
             <b>{moneyCents(totalCents)}</b>
-            <small>{s.dur} hrs · {s.size} people · {moneyCents(perPersonCents)} each</small>
+            <small>{s.dur} hrs · {s.size} people</small>
           </div>
           <button type="button" className="x-cta x-cta--quiet" hidden={s.step === 0 || s.step === 4} onClick={() => (request ? releaseHold() : show(s.step - 1))}>Back</button>
           {!hideNext && <button type="button" className="x-cta" disabled={submitting || (s.step === 3 && tipTooHigh)} onClick={next}>{nextLabel}</button>}
