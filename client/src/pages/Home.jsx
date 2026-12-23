@@ -244,7 +244,7 @@ function Home({ bookingOnLoad = false }) {
               <img src={communityImg} alt="People and a dog hanging out on beach towels" loading="lazy" />
             </div>
             <p className="x-partners" aria-label="Community partners">
-              <span>Salty Dogs Club SF</span><span>Bare Ritual Sauna</span><span>Let's Go Cycling Club</span>
+              <span>Salty Dogs Club SF</span><span>Bare Ritual Sauna</span><span>Let's Go Cycling Club</span><span>San Francisco Running Company</span>
             </p>
             <aside className="callout" aria-label="Upcoming events" id="events">
               <p className="callout__head">Upcoming events</p>
