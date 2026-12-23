@@ -6,6 +6,7 @@ const { validateBooking } = require('../utils/bookingRules');
 const service = require('../utils/bookingRequests');
 const { createSameDayRule } = require('../utils/sameDayLocation');
 const { resolveLocation } = require('../utils/bookingLocation');
+const tips = require('../utils/tips');
 const sameDayMessage = 'We already have a session at another location that day. Pick the same location or another date.';
 module.exports = requireAdmin => {
   router.post('/', async (req, res) => {
@@ -39,7 +40,7 @@ module.exports = requireAdmin => {
       res.status(e.status || 400).json({ error: e.status ? e.message : 'Unable to request this time. Check details and availability, then try again.' });
     }
   });
-  // Lets the customer step back from the card form (e.g. to change the tip) without the
+  // Lets the customer step back from the card form (e.g. to edit their details) without the
   // abandoned checkout holding their own slot for 15 minutes. Proof of ownership is the
   // PaymentIntent client secret, which only the browser that created the request has.
   router.post('/:id/abandon', async (req, res) => {
@@ -74,9 +75,22 @@ module.exports = requireAdmin => {
       const requests = await Request.find().sort({ createdAt: -1 }).limit(200).lean();
       const events = await require('../models/Event').find({ _id: { $in: requests.map(r => r._id) } }).select('cancellationState deletedAt date duration location').lean();
       const byId = new Map(events.map(e => [e._id, e]));
-      res.json(requests.map(request => ({ ...request, ...(byId.get(request._id) ? {start:byId.get(request._id).date, duration:byId.get(request._id).duration / 60, location:byId.get(request._id).location || {name:'',address:''}} : {}), eventCancellationState: byId.get(request._id)?.cancellationState, eventDeleted: !!byId.get(request._id)?.deletedAt })));
+      res.json(requests.map(tips.adminView).map(request => ({ ...request, ...(byId.get(request._id) ? {start:byId.get(request._id).date, duration:byId.get(request._id).duration / 60, location:byId.get(request._id).location || {name:'',address:''}} : {}), eventCancellationState: byId.get(request._id)?.cancellationState, eventDeleted: !!byId.get(request._id)?.deletedAt })));
     }
     catch { res.status(503).json({ error: 'Unable to load requests' }); }
+  });
+  // After the session: mark it complete and email the customer a link to leave an optional tip.
+  router.post('/:id/complete', requireAdmin, async (req, res) => {
+    try {
+      const updated = await tips.markCompleteAndSendLink(req.params.id);
+      res.json(tips.adminView(typeof updated.toObject === 'function' ? updated.toObject() : { ...updated }));
+    }
+    catch (e) { res.status(e.status || 503).json({ error: e.status ? e.message : 'Unable to send the tip link. Check the email configuration and try again.' }); }
+  });
+  // A fresh tip link for the owner to copy or share by text (no email is sent).
+  router.post('/:id/tip-link', requireAdmin, async (req, res) => {
+    try { res.json(await tips.tipLinkForAdmin(req.params.id)); }
+    catch (e) { res.status(e.status || 503).json({ error: e.status ? e.message : 'Unable to create a tip link. Try again.' }); }
   });
   router.post('/:id/:decision', requireAdmin, async (req, res) => {
     const target = { approve: 'approving', deny: 'denying' }[req.params.decision];
@@ -97,7 +111,10 @@ module.exports.webhook = async (req, res) => {
   catch { return res.status(400).send('Invalid signature'); }
   try {
     const intent = event.data.object;
-    if (event.type.startsWith('payment_intent.') && intent.metadata?.bookingRequestId) {
+    if (event.type.startsWith('payment_intent.') && intent.metadata?.kind === 'tip') {
+      // Backstop for post-session tips: records the tip if the customer closed the page after paying.
+      if (event.type === 'payment_intent.succeeded') await tips.recordTip(intent);
+    } else if (event.type.startsWith('payment_intent.') && intent.metadata?.bookingRequestId) {
       const request = await Request.findOne({ _id: intent.metadata.bookingRequestId, paymentIntentId: intent.id });
       if (request) await service.processRequest(request._id);
     }

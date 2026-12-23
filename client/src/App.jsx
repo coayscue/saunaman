@@ -8,6 +8,7 @@ import Donate from './pages/Donate';
 import LeaveReview from './pages/LeaveReview';
 import Waiver from './pages/Waiver';
 import PayInvoice from './pages/PayInvoice';
+import TipPage from './pages/TipPage';
 import api from './api';
 import './App.css';
 
@@ -78,6 +79,7 @@ function App() {
           {/* The redesigned site pages carry their own full-width layout. */}
           <Route path="/" element={<Home />} />
           <Route path="/private" element={<PrivateEvents />} />
+          <Route path="/tip/:token" element={<TipPage />} />
           <Route element={<main className="main-content"><Outlet /></main>}>
             <Route path="/book/:eventId" element={<BookEvent />} />
             <Route path="/cancel/:reservationId" element={<CancelReservation />} />

@@ -21,7 +21,7 @@ const FAQ = [
   ['Where do you set up?', 'On the San Francisco waterfront; we confirm the spot when you book.'],
   ['What about weather?', "We run in fog and wind; we'll reschedule for unsafe conditions."],
   ['Is there a waiver?', 'waiver'],
-  ['How is a private session billed?', 'Hourly, with a 2-hour minimum: 1 Tent is $250/hour ($500 minimum), 2 Tents $350/hour ($700 minimum). Tips are optional and go to the crew.'],
+  ['How is a private session billed?', 'Hourly, with a 2-hour minimum: 1 Tent is $250/hour ($500 minimum), 2 Tents $350/hour ($700 minimum). Tips are optional and never added at checkout: after your session we send a link if you would like to tip the crew.'],
   ['What if we stay longer?', 'Extra time is billed at the hourly rate to the card on file, in hourly increments.'],
   ['How far ahead should I book?', 'Weekends fill first, so 1–2 weeks ahead is best.'],
 ];
@@ -39,6 +39,8 @@ function Home({ bookingOnLoad = false }) {
   const [booking, setBooking] = useState({ open: bookingOnLoad, pkg: null });
   const [events, setEvents] = useState([]);
   const [reviews, setReviews] = useState([]);
+  // Approved 5-star private-session reviews. Quoted, but kept out of the average (they are hand-picked).
+  const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
     api.get('/events?type=public')
@@ -48,6 +50,7 @@ function Home({ bookingOnLoad = false }) {
       })
       .catch(() => {});
     api.get('/reviews').then(res => setReviews(res.data)).catch(() => {});
+    api.get('/session-reviews/featured').then(res => setFeatured(res.data)).catch(() => {});
   }, []);
 
   const openBooking = pkg => e => { e?.preventDefault(); setBooking({ open: true, pkg: pkg || null }); };
@@ -58,7 +61,7 @@ function Home({ bookingOnLoad = false }) {
 
   const avg = reviews.length ? reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length : 0;
   const avgLabel = avg.toFixed(1);
-  const quoted = reviews.filter(r => r.text?.trim()).slice(0, 6);
+  const quoted = [...featured, ...reviews.filter(r => r.text?.trim())].slice(0, 6);
 
   return (
     <div className="sm-site">
@@ -233,7 +236,9 @@ function Home({ bookingOnLoad = false }) {
           {quoted.length > 0 && (
             <section className="section" id="reviews">
               <div className="head">
-                <p className="head__eyebrow"><span className="x-stars" aria-hidden="true">{'★'.repeat(Math.round(avg))}</span> {avgLabel} from guests</p>
+                {reviews.length > 0
+                  ? <p className="head__eyebrow"><span className="x-stars" aria-hidden="true">{'★'.repeat(Math.round(avg))}</span> {avgLabel} from guests</p>
+                  : <p className="head__eyebrow">From our guests</p>}
                 <h2>What guests say after the plunge.</h2>
               </div>
               <div className="cards">

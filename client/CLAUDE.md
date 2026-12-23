@@ -10,7 +10,7 @@ Call endpoints relative to that base, e.g. `api.get('/events/${id}')`, `api.post
 
 ## Routing & the admin dashboard ([App.jsx](src/App.jsx))
 
-Public routes: `/`, `/private`, `/book/:eventId`, `/cancel/:reservationId`, `/donate`, `/review/:reservationId`, `/waiver`, `/invoice/:invoiceId`.
+Public routes: `/`, `/private`, `/book/:eventId`, `/cancel/:reservationId`, `/donate`, `/review/:reservationId`, `/waiver`, `/invoice/:invoiceId`, `/tip/:token` ([pages/TipPage.jsx](src/pages/TipPage.jsx): post-session tip, then a star rating/review step; uses the redesigned `.sm-site` styles).
 
 The catch-all `*` route renders `AdminLoader`, which **posts the current `location.pathname` to `/admin/verify`**. If the server confirms it matches `ADMIN_PATH`, it:
 1. sets the returned token on the axios instance: `api.defaults.headers.common['x-admin-token'] = token`, then

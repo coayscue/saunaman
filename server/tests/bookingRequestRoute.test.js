@@ -41,23 +41,29 @@ async function call(method, path, body, params = {}) {
   return res;
 }
 function body(overrides = {}) {
-  return { name: 'Test', email: 'test@example.com', phone: '5551234567', waiverAccepted: true, tentCount: 1, duration: 2, date: '2099-01-03T17:00:00-08:00', occasionType: 'Just friends', occasion: 'Sunset sauna for six friends', groupSize: 6, locationId: 'ocean-beach', tipCents: 7500, ...overrides };
+  return { name: 'Test', email: 'test@example.com', phone: '5551234567', waiverAccepted: true, tentCount: 1, duration: 2, date: '2099-01-03T17:00:00-08:00', occasionType: 'Just friends', occasion: 'Sunset sauna for six friends', groupSize: 6, locationId: 'ocean-beach', ...overrides };
 }
 const baker = { name: 'Baker Beach', address: 'Baker Beach, San Francisco, CA 94129' };
 beforeEach(() => { events = []; requests = []; created = []; intents = 0; abandoned = []; });
 
-test('creates a request storing session, tip, total and event info', async () => {
+test('creates a request authorized for the session price only, with event info', async () => {
   const res = await call('post', '/', body({ heardAbout: 'Instagram' }));
   assert.equal(res.statusCode, 201);
   assert.equal(created.length, 1);
   const r = created[0];
-  assert.equal(r.sessionAmountCents, 50000); assert.equal(r.tipCents, 7500); assert.equal(r.amountCents, 57500);
+  assert.equal(r.sessionAmountCents, 50000); assert.equal(r.tipCents, 0); assert.equal(r.amountCents, 50000);
   assert.deepEqual(r.eventInfo, { occasionType: 'Just friends', occasion: 'Sunset sauna for six friends', heardAbout: 'Instagram', groupSize: 6, notes: '' });
   assert.deepEqual(r.location, { name: 'Ocean Beach', address: 'Ocean Beach, San Francisco, CA 94122', lat: 37.776163, lng: -122.511923 });
 });
 
-test('rejects invalid tip and event info with a specific message before creating anything', async () => {
-  for (const [overrides, pattern] of [[{ tipCents: 50001 }, /Tip/], [{ occasion: 'too short' }, /occasion/], [{ groupSize: 21 }, /Group size/]]) {
+test('a cached page sending tipCents: 0 still books at the session price', async () => {
+  const res = await call('post', '/', body({ tipCents: 0 }));
+  assert.equal(res.statusCode, 201);
+  assert.equal(created[0].amountCents, 50000); assert.equal(created[0].tipCents, 0);
+});
+
+test('rejects a checkout tip and invalid event info with a specific message before creating anything', async () => {
+  for (const [overrides, pattern] of [[{ tipCents: 7500 }, /after your session/], [{ tipCents: 50001 }, /after your session/], [{ occasion: 'too short' }, /occasion/], [{ groupSize: 21 }, /Group size/]]) {
     const res = await call('post', '/', body(overrides));
     assert.equal(res.statusCode, 400); assert.match(res.body.error, pattern);
   }

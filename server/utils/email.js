@@ -240,7 +240,8 @@ async function sendPrivateBookingReceipt(user, event, reservation, location, pri
   }
 }
 
-async function sendReviewRequest(user, event, reservation) {
+// tipUrl (optional): a post-session tip link for private bookings (utils/tips.js).
+async function sendReviewRequest(user, event, reservation, tipUrl) {
   try {
     const reviewUrl = `${APP_URL}/review/${reservation._id}`;
     const eventDate = new Date(event.date).toLocaleDateString("en-US", {
@@ -271,6 +272,7 @@ async function sendReviewRequest(user, event, reservation) {
           <a href="${reviewUrl}" style="display: inline-block; background: #FF4F00; color: white; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 1.1rem; margin: 20px 0;">
             Leave a Review
           </a>
+          ${tipUrl ? require("./tipEmail").tipLinkHtml(tipUrl) : ""}
 
           <p style="color: #666; font-size: 12px; margin-top: 30px;">
             Thank you for choosing Sauna Man!

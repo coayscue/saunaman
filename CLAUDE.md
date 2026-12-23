@@ -39,6 +39,8 @@ Secrets live in `.env` at the repo root (gitignored). Keys in use:
 | `APP_URL` | server — links in emails |
 | `PORT` | server (default 5001) |
 | `ADMIN_PATH` | server — the secret admin URL path |
+| `STRIPE_WEBHOOK_SECRET` | server — verifies `/api/stripe/webhook` (booking requests, and the backstop that records post-session tips) |
+| `GOOGLE_REVIEW_URL` | server — Google review link offered after a 4–5 star session review (button hidden if unset) |
 
 The client reads `VITE_STRIPE_PUBLISHABLE_KEY` and `VITE_GOOGLE_MAPS_API_KEY` from Vite's env (both have fallbacks in code; the Stripe one falls back to a test key).
 
