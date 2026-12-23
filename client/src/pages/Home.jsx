@@ -9,21 +9,19 @@ import flyerImg from '../images/site/sauna_as_a_service_flyer.jpg';
 import ajImg from '../images/site/aj_portrait.jpg';
 import swimCrewImg from '../images/site/swim_crew_beach.jpg';
 import communityImg from '../images/site/beach_community_dog.jpg';
-import galleryInside from '../images/private_bookings/tent_inside.jpg';
-import gallerySquad from '../images/private_bookings/squad.jpeg';
-import gallerySunrise from '../images/private_bookings/two_tents_sunrise.jpeg';
-import galleryPalm from '../images/private_bookings/one_tent_palm_tree.jpeg';
-import galleryBeach from '../images/private_bookings/tent_outside.jpg';
-import gOcean from '../images/gallery/ocean_beach_tent.jpg';
-import gRobe from '../images/gallery/after_sauna_robe.jpg';
-import gRinse from '../images/gallery/cold_rinse.jpg';
-import gSunsetCrowd from '../images/gallery/sunset_crowd.jpg';
-import gHang from '../images/gallery/post_plunge_hang.jpg';
+import gInside from '../images/private_bookings/tent_inside.jpg';
+import gSunrise from '../images/private_bookings/two_tents_sunrise.jpeg';
+import gSquad from '../images/private_bookings/squad.jpeg';
+import gCrew from '../images/gallery/crew_goldengate.jpg';
+import gSunset from '../images/gallery/sunset_tent_beach.jpg';
+import gDay from '../images/gallery/tent_goldengate_day.jpg';
 import gDusk from '../images/gallery/tent_goldengate_dusk.jpg';
-import gInsideEmpty from '../images/gallery/inside_tent_empty.jpg';
-import gEventGG from '../images/gallery/event_crowd_goldengate.jpg';
-import gVideoPoster from '../images/gallery/sunset_plunge_poster.jpg';
+import gRinse from '../images/gallery/cold_rinse.jpg';
+import gRobe from '../images/gallery/after_sauna_robe.jpg';
+import gEmpty from '../images/gallery/inside_tent_empty.jpg';
+import gRest from '../images/gallery/beach_rest_goldengate.jpg';
 import gVideo from '../images/gallery/sunset_plunge.mp4';
+import gPoster from '../images/gallery/sunset_plunge_poster.jpg';
 import '../styles/site.css';
 import '../styles/site-extra.css';
 
@@ -205,20 +203,18 @@ function Home({ bookingOnLoad = false }) {
               <p className="head__sub">Inside the tent, out on the sand, and everything in between.</p>
             </div>
             <div className="x-gallery">
-              <img className="x-gallery__lead" src={galleryInside} alt="A smiling group packed inside the tent sauna" loading="lazy" />
-              <img src={gallerySunrise} alt="Two tent saunas at sunset with a crowd on the waterfront" loading="lazy" />
-              <img src={gallerySquad} alt="A crew in swimsuits after a plunge, posing by the Sauna Man sign" loading="lazy" />
-              <img src={galleryPalm} alt="The tent sauna set up by the Bay with a swimmer warming up" loading="lazy" />
-              <img src={galleryBeach} alt="The tent sauna on the beach with its door open" loading="lazy" />
-              <video className="x-gallery__wide" src={gVideo} poster={gVideoPoster} autoPlay muted loop playsInline aria-label="Swimmers taking a sunset plunge in the ocean" />
+              <img className="x-gallery__lead" src={gInside} alt="A smiling group packed inside the tent sauna" loading="lazy" />
+              <img src={gSunset} alt="The tent sauna on the beach at sunset" loading="lazy" />
+              <img src={gDay} alt="The tent sauna on the grass with the Golden Gate behind it" loading="lazy" />
+              <img className="x-gallery__wide" src={gCrew} alt="A big group photo by the tents with the Golden Gate behind them" loading="lazy" />
               <img src={gRinse} alt="A guest tipping his head back under a cold rinse beside the tent" loading="lazy" />
               <img src={gRobe} alt="A smiling guest in a robe stepping out of the sauna tent" loading="lazy" />
+              <video className="x-gallery__wide" src={gVideo} poster={gPoster} autoPlay muted loop playsInline aria-label="Swimmers taking a sunset plunge in the ocean" />
+              <img src={gEmpty} alt="Inside the tent: wooden benches, stools and the round skylight" loading="lazy" />
               <img src={gDusk} alt="The tent sauna on the grass at dusk with the Golden Gate behind it" loading="lazy" />
-              <img src={gInsideEmpty} alt="Inside the tent: wooden benches, stools and the round skylight" loading="lazy" />
-              <img className="x-gallery__wide" src={gSunsetCrowd} alt="A big crowd gathered on the waterfront for a sunset sauna event" loading="lazy" />
-              <img src={gHang} alt="Friends hanging out in the sun after a plunge" loading="lazy" />
-              <img src={gEventGG} alt="A group lined up by the tents with the Golden Gate in the fog" loading="lazy" />
-              <img src={gOcean} alt="The tent sauna alone on the sand at Ocean Beach" loading="lazy" />
+              <img className="x-gallery__wide" src={gSunrise} alt="Two tent saunas at sunset with a crowd on the waterfront" loading="lazy" />
+              <img className="x-gallery__wide" src={gRest} alt="Guests resting on beach towels after a session, the Golden Gate in the distance" loading="lazy" />
+              <img src={gSquad} alt="A crew in swimsuits after a plunge, posing by the Sauna Man sign" loading="lazy" />
             </div>
           </section>
 
