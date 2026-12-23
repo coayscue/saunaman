@@ -5,7 +5,9 @@ module.exports = mongoose.model('BookingRequest', new mongoose.Schema({
   customer: { name: String, email: String, phone: String },
   start: Date, end: Date, duration: Number, tentCount: Number,
   location: { name: String, address: String },
-  amountCents: Number,
+  // amountCents is what the card is authorized for: sessionAmountCents + tipCents.
+  amountCents: Number, sessionAmountCents: Number, tipCents: { type: Number, default: 0 },
+  eventInfo: { occasionType: String, occasion: String, heardAbout: String, groupSize: Number, notes: String },
   status: { type: String, enum: ['checkout', 'pending', 'approving', 'denying', 'expiring', 'confirmed', 'denied', 'expired'], default: 'checkout', index: true },
   paymentIntentId: String, paymentStatus: String,
   deadline: Date, leaseUntil: Date, leaseOwner: String, lastError: String,

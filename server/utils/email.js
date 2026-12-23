@@ -214,10 +214,7 @@ async function sendPrivateBookingReceipt(user, event, reservation, location, pri
           <div style="margin: 20px 0;">
             <h3>What's Included:</h3>
             <ul>
-              <li>2 hour event</li>
-              <li>Sauna tent set up near the water</li>
-              <li>Cold plunge</li>
-              <li>Changing tent</li>
+              <li>Private sauna tent set up near the water</li>
             </ul>
           </div>
 
