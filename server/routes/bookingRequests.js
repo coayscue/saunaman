@@ -5,6 +5,7 @@ const { stripe } = require('../utils/stripe');
 const { validateBooking } = require('../utils/bookingRules');
 const service = require('../utils/bookingRequests');
 const { createSameDayRule } = require('../utils/sameDayLocation');
+const { resolveLocation } = require('../utils/bookingLocation');
 const sameDayMessage = 'We already have a session at another location that day. Pick the same location or another date.';
 module.exports = requireAdmin => {
   router.post('/', async (req, res) => {
@@ -15,11 +16,12 @@ module.exports = requireAdmin => {
       catch (e) { return res.status(400).json({ error: e.validation ? e.message : 'Check your booking details and try again.' }); }
       if (!await require('../utils/availability').isAllowed(details.start,details.end)) return res.status(409).json({error:'This time is outside current availability. Choose another slot.'});
       const { LOCATIONS } = require('./privateBookings');
-      const location = req.body.locationId ? LOCATIONS.find(l => l.id === req.body.locationId) : { name: req.body.customLocationName || req.body.customLocation, address: req.body.customLocation };
-      if (!location?.name || !location?.address || location.name.length > 300 || location.address.length > 500) return res.status(400).json({ error: 'Valid location required' });
+      let location;
+      try { location = resolveLocation(req.body, LOCATIONS); }
+      catch (e) { return res.status(400).json({ error: e.validation ? e.message : 'Valid location required' }); }
       const rule = createSameDayRule({ Event: require('../models/Event'), Request });
       if (await rule.conflictFor(details.start, location)) return res.status(409).json({ error: sameDayMessage });
-      request = await Request.create({ ...details, autoApproveTest: process.env.STRIPE_AUTO_APPROVE_TEST_BOOKINGS === 'true' && process.env.NODE_ENV !== 'production', customer: { name: req.body.name.trim(), email: req.body.email.trim().toLowerCase(), phone: req.body.phone.trim() }, location: { name: location.name, address: location.address }, duration: req.body.duration, tentCount: req.body.tentCount, deadline: new Date(Date.now()+15*60000) });
+      request = await Request.create({ ...details, autoApproveTest: process.env.STRIPE_AUTO_APPROVE_TEST_BOOKINGS === 'true' && process.env.NODE_ENV !== 'production', customer: { name: req.body.name.trim(), email: req.body.email.trim().toLowerCase(), phone: req.body.phone.trim() }, location, duration: req.body.duration, tentCount: req.body.tentCount, deadline: new Date(Date.now()+15*60000) });
       // Re-check after insert: if two requests for different places race, the earliest one keeps the day.
       if (await rule.conflictFor(details.start, location)) { const error = new Error(sameDayMessage); error.status = 409; throw error; }
       await service.acquire(request);
