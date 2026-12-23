@@ -203,7 +203,7 @@ h2 {
   margin-bottom: 32px;
 }
 
-.step {
+.step-indicator .step {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -215,12 +215,12 @@ h2 {
   color: #9ca3af;
 }
 
-.step.active {
+.step-indicator .step.active {
   background: #60a5fa;
   color: #ffffff;
 }
 
-.step.done {
+.step-indicator .step.done {
   background: #10b981;
   color: white;
 }
@@ -237,6 +237,19 @@ h2 {
   line-height: 1.6;
   color: #6b7280;
 }
+
+.waiver-text h4 {
+  color: #1a1a1a;
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.waiver-text h5 {
+  color: #1a1a1a;
+  font-size: 0.9rem;
+  margin: 14px 0 4px;
+}
+
 
 .success-message {
   text-align: center;

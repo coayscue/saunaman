@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Outlet, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import PrivateEvents from './pages/PrivateEvents';
 import BookEvent from './pages/BookEvent';
@@ -74,10 +74,11 @@ function App() {
   return (
     <Router>
       <div className="App">
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/private" element={<PrivateEvents />} />
+        <Routes>
+          {/* The redesigned site pages carry their own full-width layout. */}
+          <Route path="/" element={<Home />} />
+          <Route path="/private" element={<PrivateEvents />} />
+          <Route element={<main className="main-content"><Outlet /></main>}>
             <Route path="/book/:eventId" element={<BookEvent />} />
             <Route path="/cancel/:reservationId" element={<CancelReservation />} />
             <Route path="/donate" element={<Donate />} />
@@ -85,8 +86,8 @@ function App() {
             <Route path="/waiver" element={<Waiver />} />
             <Route path="/invoice/:invoiceId" element={<PayInvoice />} />
             <Route path="*" element={<AdminLoader />} />
-          </Routes>
-        </main>
+          </Route>
+        </Routes>
       </div>
     </Router>
   );

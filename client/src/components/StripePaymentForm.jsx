@@ -6,7 +6,7 @@ const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 const defaultAppearance = { theme: 'stripe' };
 
-function InnerForm({ onSuccess, onError, buttonLabel, authorizeOnly }) {
+function InnerForm({ onSuccess, onError, buttonLabel, authorizeOnly, buttonClassName, buttonStyle }) {
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
@@ -51,8 +51,8 @@ function InnerForm({ onSuccess, onError, buttonLabel, authorizeOnly }) {
       <button
         type="submit"
         disabled={!stripe || !elements || !ready || processing}
-        className="btn btn-primary"
-        style={{ marginTop: 20, width: '100%' }}
+        className={buttonClassName}
+        style={buttonStyle}
       >
         {processing ? 'Processing...' : buttonLabel}
       </button>
@@ -60,12 +60,12 @@ function InnerForm({ onSuccess, onError, buttonLabel, authorizeOnly }) {
   );
 }
 
-function StripePaymentForm({ authorizeOnly = false, clientSecret, onSuccess, onError, buttonLabel = 'Pay Now', appearance = defaultAppearance }) {
+function StripePaymentForm({ authorizeOnly = false, clientSecret, onSuccess, onError, buttonLabel = 'Pay Now', appearance = defaultAppearance, buttonClassName = 'btn btn-primary', buttonStyle = { marginTop: 20, width: '100%' } }) {
   if (!clientSecret) return null;
   if (!publishableKey) return <p role="alert">Payment is not configured. Set VITE_STRIPE_PUBLISHABLE_KEY in client/.env.local and restart the development server.</p>;
   return (
     <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance, wallets: { applePay: import.meta.env.PROD ? 'auto' : 'never' } }}>
-      <InnerForm authorizeOnly={authorizeOnly} onSuccess={onSuccess} onError={onError} buttonLabel={buttonLabel} />
+      <InnerForm authorizeOnly={authorizeOnly} onSuccess={onSuccess} onError={onError} buttonLabel={buttonLabel} buttonClassName={buttonClassName} buttonStyle={buttonStyle} />
     </Elements>
   );
 }
