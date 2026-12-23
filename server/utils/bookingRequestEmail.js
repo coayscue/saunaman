@@ -1,5 +1,12 @@
 const { Resend } = require('resend');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Customer-entered addresses are labelled as such and linked to the exact pin when we have one.
+function locationHtml(location = {}) {
+  const pinned = Number.isFinite(location.lat) && Number.isFinite(location.lng);
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pinned ? `${location.lat},${location.lng}` : location.address || location.name || '')}`;
+  const label = location.name === 'Custom address' ? `<strong>Custom address:</strong> ${escape(location.address)}` : `${escape(location.name)} — ${escape(location.address)}`;
+  return `<p>${label} (<a href="${escape(maps)}">map</a>)</p>`;
+}
 async function notify(request) {
   const stage = request.status;
   if (!['pending','confirmed','denied','expired'].includes(stage)) return;
@@ -10,7 +17,7 @@ async function notify(request) {
   const session = request.sessionAmountCents ?? request.amountCents, tip = request.tipCents || 0;
   const tents = `${escape(request.tentCount)} tent${request.tentCount === 2 ? 's' : ''}`;
   const amounts = `<p>Session subtotal: ${money(session)}<br>Tip: ${money(tip)}<br><strong>Total: ${money(request.amountCents)}</strong></p>`;
-  const details = `<p>${escape(date)} (San Francisco time), ${escape(request.duration)} hours, ${tents}</p><p>${escape(request.location.name)} — ${escape(request.location.address)}</p><p>${escape(request.customer.name)} | ${escape(request.customer.email)} | ${escape(request.customer.phone)}</p>${amounts}`;
+  const details = `<p>${escape(date)} (San Francisco time), ${escape(request.duration)} hours, ${tents}</p>${locationHtml(request.location)}<p>${escape(request.customer.name)} | ${escape(request.customer.email)} | ${escape(request.customer.phone)}</p>${amounts}`;
   const info = request.eventInfo || {};
   // The owner sees the customer's event details so they can judge the request before approving.
   const eventDetails = info.occasion ? `<h3>About the event</h3><p><strong>Occasion:</strong> ${escape(info.occasionType)}<br><strong>Group size:</strong> ${escape(info.groupSize)} people${info.heardAbout ? `<br><strong>Heard about us:</strong> ${escape(info.heardAbout)}` : ''}</p><p><strong>What's the occasion?</strong><br>${escape(info.occasion).replace(/\n/g, '<br>')}</p>${info.notes ? `<p><strong>Anything else:</strong><br>${escape(info.notes).replace(/\n/g, '<br>')}</p>` : ''}` : '';
@@ -22,4 +29,4 @@ async function notify(request) {
   const result = await client.emails.send({ from: 'Sauna Man SF <support@saunaman-sf.com>', to: [request.customer.email], subject: `Saunaman booking: ${stage}`, html: `<p>${escape(message)}</p>${details}${stage === 'confirmed' ? `<p><a href="${escape(`${process.env.APP_URL || 'http://localhost:3000'}/cancel/${request._id}`)}">View cancellation options</a></p>` : ''}` }, { idempotencyKey: `${request._id}-customer-${stage}` });
   if (result.error) throw new Error('Customer email delivery failed');
 }
-module.exports = { notify };
+module.exports = { notify, locationHtml };

@@ -1,4 +1,5 @@
 const { DateTime } = require('luxon');
+const { hasCoords, distanceMeters, SAME_SPOT_METERS } = require('./bookingLocation');
 
 // The crew sets up at one place per day. A day's location is set by its confirmed
 // private event, otherwise by the earliest active booking request on that day.
@@ -10,10 +11,15 @@ function locationKey(location) {
   return String(location?.address || location?.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 function plain(location) {
-  return { name: location.name, address: location.address, ...(location.lat != null ? { lat: location.lat, lng: location.lng } : {}) };
+  return { name: location.name, address: location.address, ...(hasCoords(location) ? { lat: location.lat, lng: location.lng } : {}) };
 }
+// Same place when the address (or name) matches, or when both carry map coordinates within
+// ~200 m of each other (two pins for the same lawn rarely produce identical addresses).
+// Presets are all well over 200 m apart, so this never merges two different presets.
 function sameLocation(a, b) {
-  return !!locationKey(a) && locationKey(a) === locationKey(b);
+  if (!locationKey(a) || !locationKey(b)) return false;
+  if (locationKey(a) === locationKey(b)) return true;
+  return hasCoords(a) && hasCoords(b) && distanceMeters(a, b) <= SAME_SPOT_METERS;
 }
 // Requests still holding (or about to hold) a slot: awaiting decision, being approved,
 // or in checkout with an unexpired hold.

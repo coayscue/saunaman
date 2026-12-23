@@ -158,3 +158,32 @@ test('custom locations compare by address, ignoring case and spacing', () => {
   assert.ok(!sameLocation({}, {}));
   assert.equal(locationKey({ name: 'Only a name' }), 'only a name');
 });
+
+test('custom pins within ~200 m count as the same place; farther pins and other presets do not', () => {
+  const pin = { name: 'Custom address', address: 'Great Meadow, Fort Mason, San Francisco', lat: 37.8063, lng: -122.431 };
+  const near = { name: 'Custom address', address: 'Fort Mason Center, San Francisco', lat: 37.8063 + 180 / 111320, lng: -122.431 };
+  const far = { name: 'Custom address', address: 'Marina Green, San Francisco', lat: 37.8063 + 300 / 111320, lng: -122.431 };
+  assert.ok(sameLocation(pin, near));
+  assert.ok(!sameLocation(pin, far));
+  assert.ok(!sameLocation(pin, { name: 'Custom address', address: 'Marina Green, San Francisco' })); // no coordinates to compare
+  assert.ok(!sameLocation({ ...pin, lat: null, lng: null }, { ...near, lat: null, lng: null }));
+  const { LOCATIONS } = require('../routes/privateBookings');
+  for (const a of LOCATIONS) for (const b of LOCATIONS) assert.equal(sameLocation(a, b), a.id === b.id, `${a.id} vs ${b.id}`);
+});
+
+test('distanceMeters and the Bay Area bounds', () => {
+  const { distanceMeters, inBayArea, customLocation } = require('../utils/bookingLocation');
+  const d = distanceMeters({ lat: 37.806639, lng: -122.448406 }, { lat: 37.8068063, lng: -122.4693364 });
+  assert.ok(d > 1700 && d < 1950, String(d)); // Crissy Field to West Bluff
+  assert.ok(inBayArea(37.8068063, -122.4693364)); assert.ok(inBayArea(37.3382, -121.8863)); // San Jose
+  assert.ok(!inBayArea(38.5816, -121.4944)); // Sacramento
+  assert.deepEqual(customLocation({ address: '1  Ferry   Building, SF', lat: '37.7955', lng: '-122.3937' }), { name: 'Custom address', address: '1 Ferry Building, SF', lat: 37.7955, lng: -122.3937 });
+});
+
+test('owner and customer emails label a custom address and link its pin', () => {
+  const { locationHtml } = require('../utils/bookingRequestEmail');
+  const html = locationHtml({ name: 'Custom address', address: 'Great Meadow, Fort Mason <SF>', lat: 37.8063, lng: -122.431 });
+  assert.match(html, /Custom address:<\/strong> Great Meadow, Fort Mason &lt;SF&gt;/);
+  assert.match(html, /query=37\.8063%2C-122\.431/);
+  assert.match(locationHtml({ name: 'Baker Beach', address: 'Baker Beach, San Francisco, CA 94129' }), /Baker Beach — Baker Beach, San Francisco/);
+});

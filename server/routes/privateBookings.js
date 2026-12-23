@@ -2,9 +2,10 @@ const { DateTime } = require("luxon");
 const { busy: googleBusy } = require("../utils/googleCalendar");
 const router = require("express").Router();
 const Event = require("../models/Event");
-const { createSameDayRule, sameLocation } = require("../utils/sameDayLocation");
+const { createSameDayRule, locationKey } = require("../utils/sameDayLocation");
 const sameDayRule = () => createSameDayRule({ Event, Request: require("../models/BookingRequest") });
-// Locations list (5 SF locations near water)
+// Preset private-session spots (6 SF locations near water). Customers can also enter a
+// custom Bay Area address; see utils/bookingLocation.js.
 const LOCATIONS = [
   {
     id: "baker-beach",
@@ -41,6 +42,13 @@ const LOCATIONS = [
     lat: 37.7878,
     lng: -122.491,
   },
+  {
+    id: "west-bluff",
+    name: "West Bluff Picnic Area",
+    address: "West Bluff Picnic Area, Marine Dr, Presidio, San Francisco, CA 94129",
+    lat: 37.8068063,
+    lng: -122.4693364,
+  },
 ];
 
 // GET locations
@@ -61,7 +69,8 @@ router.get("/available-locations", async (req, res) => {
 
     const locked = await sameDayRule().dayLocation(day.toJSDate());
     if (!locked) return res.json(LOCATIONS);
-    const preset = LOCATIONS.find((l) => sameLocation(l, locked));
+    // Match presets by name/address only, so a custom pin near a preset still shows its own address.
+    const preset = LOCATIONS.find((l) => locationKey(l) === locationKey(locked) || l.name.toLowerCase() === String(locked.name || '').trim().toLowerCase());
     // A custom spot already booked that day is returned flagged so the client sends it as a custom location.
     res.json([preset ? { ...preset, locked: true } : { id: "custom", ...locked, custom: true, locked: true }]);
   } catch (err) {

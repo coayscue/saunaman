@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DateTime } from 'luxon';
 import api from '../api';
 import StripePaymentForm from './StripePaymentForm';
-import LocationPicker from './LocationPicker';
+import LocationPicker, { inBayArea } from './LocationPicker';
 import { WaiverSections, WAIVER_AGREE_LABEL } from './LiabilityWaiver';
 import { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, TIP_PERCENTS, sessionPrice, tipCentsFor, money, moneyCents } from '../pricing';
 
@@ -13,6 +13,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STRIPE_APPEARANCE = { theme: 'stripe', variables: { colorPrimary: '#1d1d1f', colorText: '#1d1d1f', borderRadius: '12px' } };
 
 const hourLabel = iso => DateTime.fromISO(iso).setZone(ZONE).toFormat('h a');
+const CUSTOM_NAME = 'Custom address';
+// A customer's own address reads as the address itself; presets read as their name.
+const placeTitle = place => (place?.name === CUSTOM_NAME || place?.custom ? place.address : place?.name) || '';
 const dateLong = isoDate => DateTime.fromISO(isoDate, { zone: ZONE }).toFormat('cccc, LLLL d, yyyy');
 
 function initialState(pkg = 1) {
@@ -191,7 +194,9 @@ function BookingDialog({ open, initialPackage, onClose }) {
     const next = {};
     if (!s.date) next.when = 'Pick a date to continue.';
     else if (!s.slot) next.when = 'Pick a start time to continue.';
-    else if (!location) next.where = 'Pick where we should set up.';
+    else if (!location) next.where = s.customMode ? 'Search an address, drop a pin, or type the address where we should set up.' : 'Pick where we should set up.';
+    else if (s.customPlace && s.customPlace.address.trim().length < 5) next.where = 'Add the full address where we should set up.';
+    else if (s.customPlace && s.customPlace.lat != null && !inBayArea(s.customPlace.lat, s.customPlace.lng)) next.where = 'We set up around the San Francisco Bay Area only.';
     setErrors(next);
     return !Object.keys(next).length;
   }
@@ -220,8 +225,11 @@ function BookingDialog({ open, initialPackage, onClose }) {
         tentCount: s.pkg, duration: s.dur, date: s.slot,
         name: s.name.trim(), email: s.email.trim(), phone: s.phone.trim(), waiverAccepted: s.waiver,
         locationId: s.customPlace ? undefined : s.locationId,
-        customLocation: s.customPlace ? s.customPlace.address : undefined,
-        customLocationName: s.customPlace ? s.customPlace.name : undefined,
+        customLocation: s.customPlace ? {
+          name: CUSTOM_NAME,
+          address: s.customPlace.address.trim(),
+          ...(Number.isFinite(s.customPlace.lat) && Number.isFinite(s.customPlace.lng) ? { lat: s.customPlace.lat, lng: s.customPlace.lng } : {}),
+        } : undefined,
         occasionType: s.occasionType, occasion: s.story.trim(), heardAbout: s.heard || undefined,
         groupSize: s.size, notes: s.notes.trim() || undefined, tipCents,
       });
@@ -258,7 +266,9 @@ function BookingDialog({ open, initialPackage, onClose }) {
       ['Package', pkg.name, `${pkg.people} · private sauna tent on the SF waterfront`],
       ['Duration', `${s.dur} hours`, `${money(pkg.rate)}/hr · 2-hour minimum`],
       ['Date & time', slotStart ? `${slotStart.toFormat('ccc, LLL d')}, ${slotStart.toFormat('h a')}–${slotStart.plus({ hours: s.dur }).toFormat('h a')}` : '', 'San Francisco time'],
-      ['Location', location?.name || '', location?.address && location.address !== location.name ? location.address : ''],
+      s.customPlace
+        ? ['Location', CUSTOM_NAME, s.customPlace.address]
+        : ['Location', location?.name || '', location?.address && location.address !== location.name ? location.address : ''],
       ['Group size', `${s.size} people`, ''],
       ['Occasion', s.occasionType, s.story.trim()],
     ];
@@ -404,9 +414,9 @@ function BookingDialog({ open, initialPackage, onClose }) {
                 <p className="x-label" id="bk-where-label">Where should we set up?</p>
                 {locked ? (
                   <>
-                    <p className="x-hint">We already have a session at {locked.name} that day, so yours will be there too.</p>
+                    <p className="x-hint">We already have a session at {placeTitle(locked)} that day, so yours will be there too.</p>
                     <div className="x-slots" role="group" aria-labelledby="bk-where-label">
-                      <button type="button" className="x-slot" aria-pressed="true"><span>{locked.name}</span>{locked.address !== locked.name && <small>{locked.address}</small>}</button>
+                      <button type="button" className="x-slot" aria-pressed="true"><span>{locked.custom ? CUSTOM_NAME : locked.name}</span>{locked.address !== locked.name && <small>{locked.address}</small>}</button>
                     </div>
                   </>
                 ) : (
@@ -419,12 +429,12 @@ function BookingDialog({ open, initialPackage, onClose }) {
                         </button>
                       ))}
                       <button type="button" className="x-slot" aria-pressed={s.customMode || !!s.customPlace} onClick={() => set({ customMode: true, locationId: null })}>
-                        <span>Somewhere else</span><small>{s.customPlace ? s.customPlace.name : 'Search or drop a pin'}</small>
+                        <span>Somewhere else</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'Enter an address or drop a pin'}</small>
                       </button>
                     </div>
                     {(s.customMode || s.customPlace) && (
                       <div className="sm-location-custom">
-                        <LocationPicker locations={[]} selectedLocation={null} onSelect={() => {}} customPlace={s.customPlace}
+                        <LocationPicker locations={[]} selectedLocation={null} onSelect={() => {}} customPlace={s.customPlace} customLabel={CUSTOM_NAME}
                           onCustomPlace={place => { set({ customPlace: place, locationId: null }); setErrors({}); }} />
                       </div>
                     )}
