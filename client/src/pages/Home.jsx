@@ -9,6 +9,11 @@ import flyerImg from '../images/site/sauna_as_a_service_flyer.jpg';
 import ajImg from '../images/site/aj_portrait.jpg';
 import swimCrewImg from '../images/site/swim_crew_beach.jpg';
 import communityImg from '../images/site/beach_community_dog.jpg';
+import galleryInside from '../images/private_bookings/tent_inside.jpg';
+import gallerySquad from '../images/private_bookings/squad.jpeg';
+import gallerySunrise from '../images/private_bookings/two_tents_sunrise.jpeg';
+import galleryPalm from '../images/private_bookings/one_tent_palm_tree.jpeg';
+import galleryBeach from '../images/private_bookings/tent_outside.jpg';
 import '../styles/site.css';
 import '../styles/site-extra.css';
 
@@ -121,7 +126,7 @@ function Home({ bookingOnLoad = false }) {
             <div className="head">
               <p className="head__eyebrow">Private sessions &amp; pricing</p>
               <h2>Your own sauna on the Bay, for up to 40.</h2>
-              <p className="head__sub">Billed by the hour with a 2-hour minimum. Stay longer if the fog rolls in nicely.</p>
+              <p className="head__sub">Bring your crew, we'll bring the heat. Stay as long as the good times roll.</p>
             </div>
             <div className="x-split">
               <figure className="x-photo x-photo--tall">
@@ -174,12 +179,27 @@ function Home({ bookingOnLoad = false }) {
               <div className="cards">
                 <div>
                   <h3>Teams &amp; holiday parties</h3>
-                  <p className="quote">Some bosses get their team to drink the Kool-Aid. Others book a sauna and let them sweat it out.</p>
+                  <p>Some bosses get their team to drink the Kool-Aid. Others book a sauna and let them sweat it out.</p>
                 </div>
                 <div><h3>Birthdays &amp; celebrations</h3><p>Raise a toast between rounds of heat and cold.</p></div>
                 <div><h3>Run, swim &amp; cycling clubs</h3><p>The best post-workout hang on the waterfront.</p></div>
                 <div><h3>Athletic recovery</h3><p>Heat and cold water after race day.</p></div>
               </div>
+            </div>
+          </section>
+
+          <section className="section" id="gallery">
+            <div className="head">
+              <p className="head__eyebrow">Gallery</p>
+              <h2>What a session looks like.</h2>
+              <p className="head__sub">Inside the tent, out on the sand, and everything in between.</p>
+            </div>
+            <div className="x-gallery">
+              <img className="x-gallery__lead" src={galleryInside} alt="A smiling group packed inside the tent sauna" loading="lazy" />
+              <img src={gallerySunrise} alt="Two tent saunas at sunset with a crowd on the waterfront" loading="lazy" />
+              <img src={gallerySquad} alt="A crew in swimsuits after a plunge, posing by the Sauna Man sign" loading="lazy" />
+              <img src={galleryPalm} alt="The tent sauna set up by the Bay with a swimmer warming up" loading="lazy" />
+              <img src={galleryBeach} alt="The tent sauna on the beach with its door open" loading="lazy" />
             </div>
           </section>
 
