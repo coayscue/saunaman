@@ -14,7 +14,7 @@ function Donate({ mode = "donation" }) {
   const [clientSecret, setClientSecret] = useState("");
   const [error, setError] = useState("");
 
-  const presetAmounts = sponsor ? [25, 50, 100, 250] : [5, 10, 25, 50];
+  const presetAmounts = sponsor ? [25, 250, 500, 1000] : [5, 10, 25, 50];
   const word = sponsor ? "sponsorship" : "donation";
 
   const handleAmountSubmit = (e) => {
