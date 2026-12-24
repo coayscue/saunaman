@@ -3,7 +3,7 @@ import StripePaymentForm from "../components/StripePaymentForm";
 import { Link } from "react-router-dom";
 import api from "../api";
 
-const PRESETS = [100, 250, 500];
+const PRESETS = [250, 500, 750, 1000];
 
 function GiftCards() {
   const [step, setStep] = useState(1);
@@ -48,9 +48,9 @@ function GiftCards() {
         <form onSubmit={toInfo}>
           <div className="form-group">
             <label>Gift card amount</label>
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
               {PRESETS.map((p) => (
-                <button key={p} type="button" className={`btn ${amount === String(p) ? "btn-primary" : "btn-secondary"}`} onClick={() => setAmount(String(p))} style={{ flex: 1 }}>${p}</button>
+                <button key={p} type="button" className={`btn ${amount === String(p) ? "btn-primary" : "btn-secondary"}`} onClick={() => setAmount(String(p))} style={{ flex: "1 1 40%" }}>${p.toLocaleString()}</button>
               ))}
             </div>
             <input type="number" min="25" max="2000" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Or enter a custom amount" />
