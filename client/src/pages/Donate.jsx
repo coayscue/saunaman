@@ -65,7 +65,7 @@ function Donate({ mode = "donation" }) {
       <h1>{sponsor ? "Sponsor a community sauna" : "Support Sauna Man"}</h1>
       <p style={{ color: "#aaa", marginBottom: 24 }}>
         {sponsor
-          ? "Like what we're about? Chip in to fund free sauna and cold plunge sessions for local running clubs, swim groups and community events. Sauna Man is a small business, so this isn't a tax-deductible donation."
+          ? "Like what we're about? Your sponsorship fuels our growth: more saunas, the legal help and permits to set up in more places, and more warm spots for people to connect. Sauna Man is a small business, so this isn't a tax-deductible donation."
           : "Your donation helps us keep the sauna fires burning!"}
       </p>
 
@@ -153,7 +153,7 @@ function Donate({ mode = "donation" }) {
         <div className="success-message">
           <h2>Thank You!</h2>
           <p style={{ marginTop: 16, color: "#aaa" }}>
-            {sponsor ? `Your $${amount} sponsorship is in. It goes straight toward free community sessions. See you in the heat!` : `Your $${amount} donation has been received. We appreciate your support!`}
+            {sponsor ? `Your $${amount} sponsorship is in. It goes straight toward more saunas and more warm spots to connect. See you in the heat!` : `Your $${amount} donation has been received. We appreciate your support!`}
           </p>
         </div>
       )}
