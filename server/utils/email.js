@@ -96,7 +96,7 @@ async function sendDonationConfirmation(email, name, amount, kind = "donation") 
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h1 style="color: #b45309;">🔥 Sauna Man - Thank You!</h1>
           <p>Hey ${displayName},</p>
-          <p>${sponsor ? "Thank you for sponsoring a community sauna. Your support helps fund free sessions for local running and swim clubs." : "Thank you so much for your generous donation!"}</p>
+          <p>${sponsor ? "Thank you for sponsoring a community sauna. Your support fuels our growth: more saunas, the legal help to set up in more places, and more warm spots for people to connect." : "Thank you so much for your generous donation!"}</p>
           <div style="background: #fef3c7; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h2 style="margin-top: 0;">${sponsor ? "Sponsorship Received" : "Donation Received"}</h2>
             <p><strong>Amount:</strong> $${amount.toFixed(2)}</p>
