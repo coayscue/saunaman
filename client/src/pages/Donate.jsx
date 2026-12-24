@@ -14,7 +14,7 @@ function Donate({ mode = "donation" }) {
   const [clientSecret, setClientSecret] = useState("");
   const [error, setError] = useState("");
 
-  const presetAmounts = sponsor ? [25, 250, 500, 1000] : [5, 10, 25, 50];
+  const presetAmounts = sponsor ? [50, 500, 1000, 2500, 10000] : [5, 10, 25, 50];
   const word = sponsor ? "sponsorship" : "donation";
 
   const handleAmountSubmit = (e) => {
@@ -75,16 +75,16 @@ function Donate({ mode = "donation" }) {
         <form onSubmit={handleAmountSubmit}>
           <div className="form-group">
             <label>{sponsor ? "Sponsorship amount" : "Donation Amount"}</label>
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
               {presetAmounts.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   className={`btn ${amount === String(preset) ? "btn-primary" : "btn-secondary"}`}
                   onClick={() => setAmount(String(preset))}
-                  style={{ flex: 1 }}
+                  style={{ flex: "1 1 30%" }}
                 >
-                  ${preset}
+                  ${preset.toLocaleString()}
                 </button>
               ))}
             </div>
