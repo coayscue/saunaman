@@ -332,7 +332,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
                   </label>
                 ))}
               </div>
-              <p className="x-hint">Includes a private sauna tent set up on the SF waterfront.</p>
+              <p className="x-hint">Includes a private sauna tent set up at your spot.</p>
             </fieldset>
             <fieldset className="x-group">
               <legend>How long?</legend>
@@ -406,6 +406,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
             {s.date && (
               <div className="x-group">
                 <p className="x-label" id="bk-where-label">Where should we set up?</p>
+                {!locked && <p className="x-hint">Add your address, or pick a spot we've used before. We'll confirm the location with you before your session.</p>}
                 {locked ? (
                   <>
                     <p className="x-hint">We already have a session at {placeTitle(locked)} that day, so yours will be there too.</p>
@@ -416,15 +417,15 @@ function BookingDialog({ open, initialPackage, onClose }) {
                 ) : (
                   <>
                     <div className="x-slots" role="group" aria-labelledby="bk-where-label">
+                      <button type="button" className="x-slot" aria-pressed={s.customMode || !!s.customPlace} onClick={() => set({ customMode: true, locationId: null })}>
+                        <span>Backyard or other address</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'We come to you'}</small>
+                      </button>
                       {locations.map(l => (
                         <button type="button" key={l.id} className="x-slot" aria-pressed={!s.customPlace && !s.customMode && s.locationId === l.id}
                           onClick={() => { set({ locationId: l.id, customPlace: null, customMode: false }); setErrors({}); }}>
                           <span>{l.name}</span>
                         </button>
                       ))}
-                      <button type="button" className="x-slot" aria-pressed={s.customMode || !!s.customPlace} onClick={() => set({ customMode: true, locationId: null })}>
-                        <span>Backyard or other address</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'We come to you'}</small>
-                      </button>
                     </div>
                     {(s.customMode || s.customPlace) && (
                       <div className="sm-location-custom">
