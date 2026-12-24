@@ -332,6 +332,7 @@ function Home({ bookingOnLoad = false }) {
             <h2>Bring the people. We'll bring the heat.</h2>
             <p>Private sessions for up to 40, from {money(MIN_PRICE)} for the 2-hour minimum.</p>
             <a className="x-cta x-cta--light" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
+            <p style={{ marginTop: 16 }}><Link to="/gift-cards" style={{ color: 'inherit' }}>Or give it as a gift card &rarr;</Link></p>
           </section>
         </main>
 
@@ -340,6 +341,7 @@ function Home({ bookingOnLoad = false }) {
           <nav aria-label="Footer">
             <Link to="/waiver">Sign the waiver</Link>
             <Link to="/donate">Pay for a session</Link>
+            <Link to="/gift-cards">Gift cards</Link>
             <Link to="/sponsor">Sponsor a community sauna</Link>
           </nav>
         </footer>

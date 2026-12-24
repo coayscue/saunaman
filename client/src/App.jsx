@@ -5,6 +5,7 @@ import PrivateEvents from './pages/PrivateEvents';
 import BookEvent from './pages/BookEvent';
 import CancelReservation from './pages/CancelReservation';
 import Donate from './pages/Donate';
+import GiftCards from './pages/GiftCards';
 import LeaveReview from './pages/LeaveReview';
 import Waiver from './pages/Waiver';
 import PayInvoice from './pages/PayInvoice';
@@ -84,6 +85,7 @@ function App() {
             <Route path="/book/:eventId" element={<BookEvent />} />
             <Route path="/cancel/:reservationId" element={<CancelReservation />} />
             <Route path="/donate" element={<Donate />} />
+            <Route path="/gift-cards" element={<GiftCards />} />
             <Route path="/sponsor" element={<Donate mode="sponsor" />} />
             <Route path="/review/:reservationId" element={<LeaveReview />} />
             <Route path="/waiver" element={<Waiver />} />

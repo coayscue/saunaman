@@ -83,6 +83,7 @@ app.use("/api/reviews", require("./routes/reviews"));
 app.use("/api/tips", require("./routes/tips"));
 app.use("/api/session-reviews", require("./routes/sessionReviews").publicRouter);
 app.use("/api/donations", require("./routes/donations").publicRouter);
+app.use("/api/gift-cards", require("./routes/giftCards").publicRouter);
 app.use("/api/invoices", require("./routes/invoices").publicRouter);
 
 app.use("/api/admin/events", requireAdmin, require("./routes/events").adminRouter);
@@ -94,6 +95,11 @@ app.use(
   "/api/reservations",
   requireAdmin,
   require("./routes/reservations").adminRouter,
+);
+app.use(
+  "/api/gift-cards",
+  requireAdmin,
+  require("./routes/giftCards").adminRouter,
 );
 app.use(
   "/api/donations",

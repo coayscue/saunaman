@@ -23,7 +23,7 @@ function initialState(pkg = 1) {
   return {
     step: 0, pkg, dur: 2, size: PACKAGES[pkg].comfortable,
     date: null, slot: null, locationId: null, customPlace: null, customMode: false,
-    occasionType: '', heard: '', story: '', name: '', phone: '', email: '', notes: '', waiver: false,
+    occasionType: '', heard: '', story: '', name: '', phone: '', email: '', notes: '', gift: '', waiver: false,
   };
 }
 
@@ -228,7 +228,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
           ...(Number.isFinite(s.customPlace.lat) && Number.isFinite(s.customPlace.lng) ? { lat: s.customPlace.lat, lng: s.customPlace.lng } : {}),
         } : undefined,
         occasionType: s.occasionType, occasion: s.story.trim(), heardAbout: s.heard || undefined,
-        groupSize: s.size, notes: s.notes.trim() || undefined,
+        groupSize: s.size, notes: [s.notes.trim().slice(0, 960), s.gift.trim() ? `Gift card: ${s.gift.trim().toUpperCase().slice(0, 30)}` : ''].filter(Boolean).join(' | ') || undefined,
       });
       setRequest({ id: data.requestId, clientSecret: data.clientSecret });
     } catch (err) {
@@ -272,6 +272,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
     if (s.heard) rows.push(['Heard about us', s.heard, '']);
     rows.push(['Contact', s.name.trim(), `${s.phone.trim()} · ${s.email.trim()}`]);
     if (s.notes.trim()) rows.push(['Notes', '', s.notes.trim()]);
+    if (s.gift.trim()) rows.push(['Gift card', '', `${s.gift.trim().toUpperCase()} · applied before your card is charged`]);
     return rows;
   }, [pkg, s, slotStart, location]);
   const invoiceRows = totalLabel => [
@@ -476,6 +477,9 @@ function BookingDialog({ open, initialPackage, onClose }) {
               </Field>
               <Field id="bk-notes" full label="Anything else?" hint="Optional" error={errors.notes}>
                 <textarea className="x-input" id="bk-notes" rows={2} maxLength={1000} value={s.notes} placeholder="Accessibility needs, questions, timing" onChange={e => update('notes', e.target.value)} />
+              </Field>
+              <Field id="bk-gift" full label="Gift card code" hint="Optional. We apply it before your card is charged.">
+                <input className="x-input" id="bk-gift" maxLength={30} value={s.gift} placeholder="SAUNA-XXXX-XXXX" onChange={e => update('gift', e.target.value)} />
               </Field>
             </div>
             <div className="x-group">
