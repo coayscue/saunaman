@@ -20,6 +20,11 @@ import gRinse from '../images/gallery/cold_rinse.jpg';
 import gRobe from '../images/gallery/after_sauna_robe.jpg';
 import gEmpty from '../images/gallery/inside_tent_empty.jpg';
 import gRest from '../images/gallery/beach_rest_goldengate.jpg';
+import gBackyard from '../images/gallery/backyard_plunge.jpg';
+import gTwoGG from '../images/gallery/two_tents_goldengate.jpg';
+import gWaves from '../images/gallery/tent_ocean_waves.jpg';
+import gSunBall from '../images/gallery/tent_beach_sunset_sun.jpg';
+import gSFRC from '../images/gallery/sf_running_co_tent.jpg';
 import gVideo from '../images/gallery/sunset_plunge.mp4';
 import gPoster from '../images/gallery/sunset_plunge_poster.jpg';
 import '../styles/site.css';
@@ -241,7 +246,10 @@ function Home({ bookingOnLoad = false }) {
             </div>
             <div className="x-gallery">
               <img className="x-gallery__lead" src={gInside} alt="A smiling group packed inside the tent sauna" loading="lazy" />
+              <img src={gBackyard} alt="A backyard sauna party with a guest in the cold plunge tub" loading="lazy" />
               <img src={gSunset} alt="The tent sauna on the beach at sunset" loading="lazy" />
+              <img className="x-gallery__wide" src={gTwoGG} alt="Two tent saunas on the grass with the Golden Gate behind them" loading="lazy" />
+              <img src={gWaves} alt="The tent sauna on the sand with waves rolling in" loading="lazy" />
               <img src={gDay} alt="The tent sauna on the grass with the Golden Gate behind it" loading="lazy" />
               <img className="x-gallery__wide" src={gCrew} alt="A big group photo by the tents with the Golden Gate behind them" loading="lazy" />
               <img src={gRinse} alt="A guest tipping his head back under a cold rinse beside the tent" loading="lazy" />
@@ -251,6 +259,8 @@ function Home({ bookingOnLoad = false }) {
               <img src={gDusk} alt="The tent sauna on the grass at dusk with the Golden Gate behind it" loading="lazy" />
               <img className="x-gallery__wide" src={gSunrise} alt="Two tent saunas at sunset with a crowd on the waterfront" loading="lazy" />
               <img className="x-gallery__wide" src={gRest} alt="Guests resting on beach towels after a session, the Golden Gate in the distance" loading="lazy" />
+              <img src={gSunBall} alt="The tent sauna on the beach as the sun sets" loading="lazy" />
+              <img src={gSFRC} alt="The tent sauna set up outside San Francisco Running Company" loading="lazy" />
               <img src={gSquad} alt="A crew in swimsuits after a plunge, posing by the Sauna Man sign" loading="lazy" />
             </div>
           </section>
