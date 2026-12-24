@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DateTime } from 'luxon';
 import api from '../api';
 import StripePaymentForm from './StripePaymentForm';
-import LocationPicker, { inBayArea } from './LocationPicker';
+import { inBayArea } from './LocationPicker';
+import AddressAutocomplete from './AddressAutocomplete';
 import { WaiverSections, WAIVER_AGREE_LABEL } from './LiabilityWaiver';
 import { PACKAGES, DURATIONS, OCCASION_TYPES, HEARD_ABOUT, sessionPrice, money, moneyCents } from '../pricing';
 
@@ -191,7 +192,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
     const next = {};
     if (!s.date) next.when = 'Pick a date to continue.';
     else if (!s.slot) next.when = 'Pick a start time to continue.';
-    else if (!location) next.where = s.customMode ? 'Search an address, drop a pin, or type the address where we should set up.' : 'Pick where we should set up.';
+    else if (!location) next.where = s.customMode ? 'Type the address where we should set up.' : 'Pick where we should set up.';
     else if (s.customPlace && s.customPlace.address.trim().length < 5) next.where = 'Add the full address where we should set up.';
     else if (s.customPlace && s.customPlace.lat != null && !inBayArea(s.customPlace.lat, s.customPlace.lng)) next.where = 'We set up around the San Francisco Bay Area only.';
     setErrors(next);
@@ -427,7 +428,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
                     </div>
                     {(s.customMode || s.customPlace) && (
                       <div className="sm-location-custom">
-                        <LocationPicker locations={[]} selectedLocation={null} onSelect={() => {}} customPlace={s.customPlace} customLabel={CUSTOM_NAME}
+                        <AddressAutocomplete customPlace={s.customPlace} customLabel={CUSTOM_NAME}
                           onCustomPlace={place => { set({ customPlace: place, locationId: null }); setErrors({}); }} />
                       </div>
                     )}

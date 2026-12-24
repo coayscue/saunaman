@@ -776,3 +776,10 @@
 .sm-site .x-spots .link { display: inline-block; margin-top: 8px; }
 @media (max-width: 899px) { .sm-site .x-spots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) { .sm-site .x-spots { grid-template-columns: 1fr; } }
+
+/* Booking: backyard address suggestions */
+.address-ac { position: relative; }
+.address-ac-list { position: absolute; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 50; max-height: 260px; overflow-y: auto; }
+.address-ac-list li { padding: 12px 14px; font-size: 15px; line-height: 1.3; cursor: pointer; color: #1c1c1e; }
+.address-ac-list li + li { border-top: 1px solid #f2f2f4; }
+.address-ac-list li.is-active, .address-ac-list li:hover { background: #f4f4f6; }

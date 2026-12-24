@@ -78,6 +78,7 @@ app.use("/api/users", require("./routes/users").publicRouter);
 app.use("/api/reservations", require("./routes/reservations").publicRouter);
 app.use("/api/payments", require("./routes/payments"));
 app.use("/api/private-bookings", require("./routes/privateBookings"));
+app.use("/api/address-suggest", require("./routes/addressSuggest"));
 app.use("/api/reviews", require("./routes/reviews"));
 app.use("/api/tips", require("./routes/tips"));
 app.use("/api/session-reviews", require("./routes/sessionReviews").publicRouter);
