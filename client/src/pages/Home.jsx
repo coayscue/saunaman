@@ -31,7 +31,7 @@ const BOOK_LABEL = `Book a Private Session — from ${money(MIN_PRICE)}`;
 const FAQ = [
   ['What should I bring?', 'Swimsuit, towel, warm layers and sandals.'],
   ['Do I have to plunge?', 'No, the cold dip is always optional.'],
-  ['Where do you set up?', 'On the San Francisco waterfront; we confirm the spot when you book.'],
+  ['Where do you set up?', 'We come to you: backyards, rooftops, offices and private venues around the Bay Area.'],
   ['What about weather?', "We run in fog and wind; we'll reschedule for unsafe conditions."],
   ['Is there a waiver?', 'waiver'],
   ['How is a private session billed?', 'Hourly, with a 2-hour minimum: 1 Tent is $250/hour ($500 minimum), 2 Tents $350/hour ($700 minimum). Tips are optional and never added at checkout: after your session we send a link if you would like to tip the crew.'],
@@ -83,7 +83,7 @@ function Home({ bookingOnLoad = false }) {
           <a className="x-logo" href="#top">SAUNA MAN</a>
           <nav className="x-topnav__links" aria-label="Main">
             <a href="#how">How it works</a>
-            <a href="#where">Where</a>
+            <a href="#where">We come to you</a>
             <a href="#private">Private events</a>
             <a href="#community">Community</a>
             <a href="#faq">FAQ</a>
@@ -95,9 +95,9 @@ function Home({ bookingOnLoad = false }) {
           <section className="hero">
             <img className="hero__img" src={heroImg} alt="A group in swimsuits on the grass by the Bay, the Golden Gate Bridge behind them" style={{ objectPosition: '50% 88%' }} />
             <div className="hero__copy">
-              <p className="hero__eyebrow">Beach sauna · Bay plunge · San Francisco</p>
+              <p className="hero__eyebrow">Mobile sauna · Cold plunge · San Francisco</p>
               <h1>Here to warm the athletes and artists of the Bay.</h1>
-              <p className="hero__sub">We set up a sauna tent on the SF waterfront for your group. Sweat, plunge in the Bay, repeat.</p>
+              <p className="hero__sub">We bring a sauna tent to your backyard, rooftop, office or event. Sweat, plunge, repeat.</p>
               <div className="x-ctas">
                 <a className="x-cta x-cta--light" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
                 <a className="x-cta x-cta--ghost" href="#how">See how it works</a>
@@ -111,7 +111,7 @@ function Home({ bookingOnLoad = false }) {
 
           <section className="section x-manifesto" id="why">
             <p className="head__eyebrow">Why we do this</p>
-            <p className="x-manifesto__text">Cold water, hot tent, good people. We set up right on the sand so you can feel the Bay, not just look at it. Sweat until you can't, run into the water, then warm back up together. It's the best reset in San Francisco, and it's more fun with your crew.</p>
+            <p className="x-manifesto__text">Cold water, hot tent, good people. We bring the whole ritual to you and turn your space into the best reset in San Francisco. Sweat until you can't, take the cold, then warm back up together. It's more fun with your crew.</p>
           </section>
 
           <section className="section" id="aj">
@@ -133,10 +133,10 @@ function Home({ bookingOnLoad = false }) {
             <div className="head">
               <p className="head__eyebrow">How it works</p>
               <h2>Sweat, plunge, repeat.</h2>
-              <p className="head__sub">The whole ritual, set up on the water for your group.</p>
+              <p className="head__sub">The whole ritual, set up wherever your group is.</p>
             </div>
             <div className="steps">
-              {[['01', 'Heat', 'Sweat', 'Heat up in our beach tent sauna.'], ['02', 'Cold', 'Plunge', 'A cold dip in the Bay. Always optional.'], ['03', 'Again', 'Repeat', 'Warm back up, hang out, do it again.']].map(([num, eyebrow, title, text]) => (
+              {[['01', 'Heat', 'Sweat', 'Heat up in our tent sauna.'], ['02', 'Cold', 'Plunge', 'A cold dip to reset. Always optional.'], ['03', 'Again', 'Repeat', 'Warm back up, hang out, do it again.']].map(([num, eyebrow, title, text]) => (
                 <article className="step" key={num}>
                   <div className="step__intro"><p className="step__num">{num}</p><p className="step__eyebrow">{eyebrow}</p></div>
                   <div><h3>{title}</h3><p>{text}</p></div>
@@ -146,31 +146,30 @@ function Home({ bookingOnLoad = false }) {
             <div className="cards">
               <div>
                 <h3>Included with every private session</h3>
-                <p>Your private sauna tent, set up near the water on the SF waterfront.</p>
+                <p>Your private sauna tent, set up at your place.</p>
               </div>
             </div>
           </section>
 
           <section className="section" id="where">
             <div className="head">
-              <p className="head__eyebrow">Where we set up</p>
-              <h2>Six spots on the water.</h2>
-              <p className="head__sub">Pick your favorite, or drop a pin at your own spot when you book.</p>
+              <p className="head__eyebrow">We come to you</p>
+              <h2>Your place, our heat.</h2>
+              <p className="head__sub">Anywhere around the Bay Area with a flat spot for the tent.</p>
             </div>
             <div className="cards x-spots">
-                <div><h3>Baker Beach</h3><p>Golden Gate views and big open sand.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Baker%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
-                <div><h3>Crissy Field</h3><p>Calm water and the bridge right in front of you.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Crissy%20Field%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
-                <div><h3>West Bluff Picnic Area</h3><p>Grass, picnic tables and the bridge overhead.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=West%20Bluff%20Picnic%20Area%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
-                <div><h3>Aquatic Park</h3><p>Home of the Bay's swim clubs. Flat, protected water.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Aquatic%20Park%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
-                <div><h3>China Beach</h3><p>A small hidden cove, quiet and sheltered.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=China%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
-                <div><h3>Ocean Beach</h3><p>Wide open Pacific and the best sunsets in the city.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Ocean%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>Backyards &amp; homes</h3><p>Birthdays, game days and weekend hangs without leaving home.</p></div>
+                <div><h3>Rooftops &amp; patios</h3><p>City views, a hot tent and your whole building invited.</p></div>
+                <div><h3>Offices &amp; team events</h3><p>An offsite your team will actually talk about.</p></div>
+                <div><h3>Private venues &amp; parties</h3><p>Weddings, retreats and celebrations with a host's okay.</p></div>
             </div>
+            <p className="head__sub" style={{ marginTop: 24 }}>Some places we've set up in the past: Baker Beach, Crissy Field, West Bluff Picnic Area, Aquatic Park, China Beach and Ocean Beach. Pick your spot when you book and we'll confirm it with you before your session.</p>
           </section>
 
           <section className="section" id="private">
             <div className="head">
               <p className="head__eyebrow">Private sessions &amp; pricing</p>
-              <h2>Your own sauna on the Bay, for up to 40.</h2>
+              <h2>Your own sauna party, for up to 40.</h2>
               <p className="head__sub">Bring your crew, we'll bring the heat. Stay as long as the good times roll.</p>
             </div>
             <div className="x-split">
@@ -227,7 +226,7 @@ function Home({ bookingOnLoad = false }) {
                   <p>Some bosses get their team to drink the Kool-Aid. Others book a sauna and let them sweat it out.</p>
                 </div>
                 <div><h3>Birthdays &amp; celebrations</h3><p>Raise a toast between rounds of heat and cold.</p></div>
-                <div><h3>Run, swim &amp; cycling clubs</h3><p>The best post-workout hang on the waterfront.</p></div>
+                <div><h3>Run, swim &amp; cycling clubs</h3><p>The best post-workout hang in the city.</p></div>
                 <div><h3>Athletic recovery</h3><p>Heat and cold water after race day.</p></div>
               </div>
             </div>
@@ -260,7 +259,7 @@ function Home({ bookingOnLoad = false }) {
             <div className="head">
               <p className="head__eyebrow">Community</p>
               <h2>A year of Fridays with the Salty Dogs.</h2>
-              <p className="head__sub">Weekly swims with Salty Dogs Club SF, Ocean Beach sunset sauna socials with Bare Ritual Sauna, and pancakes + sauna rides with Let's Go Cycling Club.</p>
+              <p className="head__sub">Weekly swims with Salty Dogs Club SF, sunset sauna socials with Bare Ritual Sauna, and pancakes + sauna rides with Let's Go Cycling Club.</p>
             </div>
             <div className="x-strip">
               <img src={swimCrewImg} alt="The swim crew in swimsuits and wetsuits, smiling on a beach by a pier" loading="lazy" />
