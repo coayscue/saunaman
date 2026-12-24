@@ -83,6 +83,7 @@ function Home({ bookingOnLoad = false }) {
           <a className="x-logo" href="#top">SAUNA MAN</a>
           <nav className="x-topnav__links" aria-label="Main">
             <a href="#how">How it works</a>
+            <a href="#where">Where</a>
             <a href="#private">Private events</a>
             <a href="#community">Community</a>
             <a href="#faq">FAQ</a>
@@ -108,6 +109,26 @@ function Home({ bookingOnLoad = false }) {
             </div>
           </section>
 
+          <section className="section x-manifesto" id="why">
+            <p className="head__eyebrow">Why we do this</p>
+            <p className="x-manifesto__text">Cold water, hot tent, good people. We set up right on the sand so you can feel the Bay, not just look at it. Sweat until you can't, run into the water, then warm back up together. It's the best reset in San Francisco, and it's more fun with your crew.</p>
+          </section>
+
+          <section className="section" id="aj">
+            <div className="x-split x-split--even">
+              <figure className="x-photo x-photo--square">
+                <img src={ajImg} alt="AJ, smiling with a thumbs up on the beach, the Golden Gate behind him" loading="lazy" />
+              </figure>
+              <div className="x-letter">
+                <p className="head__eyebrow">Meet AJ</p>
+                <blockquote>
+                  Two years ago I moved to San Francisco from Chicago with a few goals: stay a full year without chickening out, and finish my first Ironman. Somewhere along the way I fell for cold Bay swims and the people who show up for them. Sauna Man is how I bring heat, cold water and community together.
+                </blockquote>
+                <cite>— AJ, founder</cite>
+              </div>
+            </div>
+          </section>
+
           <section className="section" id="how">
             <div className="head">
               <p className="head__eyebrow">How it works</p>
@@ -127,6 +148,22 @@ function Home({ bookingOnLoad = false }) {
                 <h3>Included with every private session</h3>
                 <p>Your private sauna tent, set up near the water on the SF waterfront.</p>
               </div>
+            </div>
+          </section>
+
+          <section className="section" id="where">
+            <div className="head">
+              <p className="head__eyebrow">Where we set up</p>
+              <h2>Six spots on the water.</h2>
+              <p className="head__sub">Pick your favorite, or drop a pin at your own spot when you book.</p>
+            </div>
+            <div className="cards x-spots">
+                <div><h3>Baker Beach</h3><p>Golden Gate views and big open sand.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Baker%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>Crissy Field</h3><p>Calm water and the bridge right in front of you.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Crissy%20Field%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>West Bluff Picnic Area</h3><p>Grass, picnic tables and the bridge overhead.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=West%20Bluff%20Picnic%20Area%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>Aquatic Park</h3><p>Home of the Bay's swim clubs. Flat, protected water.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Aquatic%20Park%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>China Beach</h3><p>A small hidden cove, quiet and sheltered.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=China%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
+                <div><h3>Ocean Beach</h3><p>Wide open Pacific and the best sunsets in the city.</p><a className="link" href="https://www.google.com/maps/search/?api=1&query=Ocean%20Beach%2C%20San%20Francisco%2C%20CA" target="_blank" rel="noopener noreferrer">Map</a></div>
             </div>
           </section>
 
@@ -218,20 +255,6 @@ function Home({ bookingOnLoad = false }) {
             </div>
           </section>
 
-          <section className="section" id="aj">
-            <div className="x-split x-split--even">
-              <figure className="x-photo x-photo--square">
-                <img src={ajImg} alt="AJ, smiling with a thumbs up on the beach, the Golden Gate behind him" loading="lazy" />
-              </figure>
-              <div className="x-letter">
-                <p className="head__eyebrow">Meet AJ</p>
-                <blockquote>
-                  Two years ago I moved to San Francisco from Chicago with a few goals: stay a full year without chickening out, and finish my first Ironman. Somewhere along the way I fell for cold Bay swims and the people who show up for them. Sauna Man is how I bring heat, cold water and community together.
-                </blockquote>
-                <cite>— AJ, founder</cite>
-              </div>
-            </div>
-          </section>
 
           <section className="section" id="community">
             <div className="head">
