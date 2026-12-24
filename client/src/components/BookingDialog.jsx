@@ -418,7 +418,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
                   <>
                     <div className="x-slots" role="group" aria-labelledby="bk-where-label">
                       <button type="button" className="x-slot" aria-pressed={s.customMode || !!s.customPlace} onClick={() => set({ customMode: true, locationId: null })}>
-                        <span>Backyard or other address</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'We come to you'}</small>
+                        <span>Backyard or other address</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'We come to your chosen location'}</small>
                       </button>
                       {locations.map(l => (
                         <button type="button" key={l.id} className="x-slot" aria-pressed={!s.customPlace && !s.customMode && s.locationId === l.id}

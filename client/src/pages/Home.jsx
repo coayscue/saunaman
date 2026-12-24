@@ -31,7 +31,7 @@ const BOOK_LABEL = `Book a Private Session — from ${money(MIN_PRICE)}`;
 const FAQ = [
   ['What should I bring?', 'Swimsuit, towel, warm layers and sandals.'],
   ['Do I have to plunge?', 'No, the cold dip is always optional.'],
-  ['Where do you set up?', 'We come to you: backyards, rooftops, offices and private venues around the Bay Area.'],
+  ['Where do you set up?', 'We come to your chosen location: backyards, rooftops, offices and private venues around the Bay Area.'],
   ['What about weather?', "We run in fog and wind; we'll reschedule for unsafe conditions."],
   ['Is there a waiver?', 'waiver'],
   ['How is a private session billed?', 'Hourly, with a 2-hour minimum: 1 Tent is $250/hour ($500 minimum), 2 Tents $350/hour ($700 minimum). Tips are optional and never added at checkout: after your session we send a link if you would like to tip the crew.'],
@@ -83,7 +83,7 @@ function Home({ bookingOnLoad = false }) {
           <a className="x-logo" href="#top">SAUNA MAN</a>
           <nav className="x-topnav__links" aria-label="Main">
             <a href="#how">How it works</a>
-            <a href="#where">We come to you</a>
+            <a href="#where">Locations</a>
             <a href="#private">Private events</a>
             <a href="#community">Community</a>
             <a href="#faq">FAQ</a>
@@ -97,7 +97,7 @@ function Home({ bookingOnLoad = false }) {
             <div className="hero__copy">
               <p className="hero__eyebrow">Mobile sauna · Cold plunge · San Francisco</p>
               <h1>Here to warm the athletes and artists of the Bay.</h1>
-              <p className="hero__sub">We bring a sauna tent to your backyard, rooftop, office or event. Sweat, plunge, repeat.</p>
+              <p className="hero__sub">We bring a sauna tent to your chosen location: a backyard, rooftop, office or event. Sweat, plunge, repeat.</p>
               <div className="x-ctas">
                 <a className="x-cta x-cta--light" href="#book" onClick={openBooking()}>{BOOK_LABEL}</a>
                 <a className="x-cta x-cta--ghost" href="#how">See how it works</a>
@@ -153,7 +153,7 @@ function Home({ bookingOnLoad = false }) {
 
           <section className="section" id="where">
             <div className="head">
-              <p className="head__eyebrow">We come to you</p>
+              <p className="head__eyebrow">We come to your chosen location</p>
               <h2>Your place, our heat.</h2>
               <p className="head__sub">Anywhere around the Bay Area with a flat spot for the tent.</p>
             </div>
