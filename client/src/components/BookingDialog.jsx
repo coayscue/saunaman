@@ -422,7 +422,7 @@ function BookingDialog({ open, initialPackage, onClose }) {
                         </button>
                       ))}
                       <button type="button" className="x-slot" aria-pressed={s.customMode || !!s.customPlace} onClick={() => set({ customMode: true, locationId: null })}>
-                        <span>Somewhere else</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'Enter an address or drop a pin'}</small>
+                        <span>Backyard or other address</span><small className="sm-location-address">{s.customPlace ? s.customPlace.address : 'We come to you'}</small>
                       </button>
                     </div>
                     {(s.customMode || s.customPlace) && (
