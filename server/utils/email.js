@@ -84,20 +84,21 @@ async function sendBookingConfirmation(user, event, reservation) {
   }
 }
 
-async function sendDonationConfirmation(email, name, amount) {
+async function sendDonationConfirmation(email, name, amount, kind = "donation") {
+  const sponsor = kind === "sponsor";
   try {
     const displayName = name || "Friend";
     await resend.emails.send({
       from: SENDER,
       to: email,
-      subject: "Thank You for Your Donation!",
+      subject: sponsor ? "Thanks for sponsoring a community sauna" : "Thank You for Your Donation!",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h1 style="color: #b45309;">🔥 Sauna Man - Thank You!</h1>
           <p>Hey ${displayName},</p>
-          <p>Thank you so much for your generous donation!</p>
+          <p>${sponsor ? "Thank you for sponsoring a community sauna. Your support helps fund free sessions for local running and swim clubs." : "Thank you so much for your generous donation!"}</p>
           <div style="background: #fef3c7; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h2 style="margin-top: 0;">Donation Received</h2>
+            <h2 style="margin-top: 0;">${sponsor ? "Sponsorship Received" : "Donation Received"}</h2>
             <p><strong>Amount:</strong> $${amount.toFixed(2)}</p>
           </div>
           <p style="color: #666; font-size: 14px; margin-top: 30px;">

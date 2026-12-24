@@ -84,6 +84,7 @@ function App() {
             <Route path="/book/:eventId" element={<BookEvent />} />
             <Route path="/cancel/:reservationId" element={<CancelReservation />} />
             <Route path="/donate" element={<Donate />} />
+            <Route path="/sponsor" element={<Donate mode="sponsor" />} />
             <Route path="/review/:reservationId" element={<LeaveReview />} />
             <Route path="/waiver" element={<Waiver />} />
             <Route path="/invoice/:invoiceId" element={<PayInvoice />} />

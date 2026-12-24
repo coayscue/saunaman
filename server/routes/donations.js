@@ -21,7 +21,8 @@ publicRouter.post("/create-intent", async (req, res) => {
 // PUBLIC: Record donation after payment
 publicRouter.post("/", async (req, res) => {
   try {
-    const { amount, email, name, stripePaymentId } = req.body;
+    const { amount, email, name, stripePaymentId, kind, note } = req.body;
+    const donationKind = kind === "sponsor" ? "sponsor" : "donation";
 
     // Find or create user
     let user = await User.findOne({ email });
@@ -37,9 +38,11 @@ publicRouter.post("/", async (req, res) => {
       amount,
       user: user._id,
       stripe_payment_id: stripePaymentId,
+      kind: donationKind,
+      note: typeof note === "string" ? note.slice(0, 500) : "",
     });
     await donation.save();
-    await sendDonationConfirmation(email, name, amount);
+    await sendDonationConfirmation(email, name, amount, donationKind);
     res.status(201).json(donation);
   } catch (err) {
     res.status(400).json({ error: err.message });
