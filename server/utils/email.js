@@ -347,4 +347,24 @@ async function sendInvoicePaid(user, invoice) {
   }
 }
 
-module.exports = { sendBookingConfirmation, sendDonationConfirmation, sendPrivateBookingNotification, sendPrivateBookingReceipt, sendReviewRequest, sendInvoiceCreated, sendInvoicePaid };
+const escHtml = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function sendGiftCardEmails(card) {
+  const amount = `$${Number(card.amount).toFixed(2)}`;
+  const from = escHtml(card.purchaser.name || "Someone");
+  const box = `<div style="background:#f3f4f6;padding:20px;border-radius:8px;margin:20px 0;text-align:center;">
+    <p style="margin:0;color:#666;">Sauna Man gift card</p>
+    <p style="font-size:28px;font-weight:bold;margin:8px 0;">${amount}</p>
+    <p style="font-size:20px;letter-spacing:2px;margin:0;"><strong>${escHtml(card.code)}</strong></p></div>
+    <p>Book a private session at <a href="https://www.saunaman-sf.com">saunaman-sf.com</a> and enter the code in the booking form. We'll apply it before your card is charged. It never expires.</p>`;
+  const note = card.message ? `<blockquote style="border-left:3px solid #ccc;margin:16px 0;padding-left:12px;color:#444;">${escHtml(card.message)}</blockquote>` : "";
+  try {
+    if (card.recipient && card.recipient.email) {
+      await resend.emails.send({ from: SENDER, to: card.recipient.email, subject: `${card.purchaser.name || "Someone"} sent you a Sauna Man gift card`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;"><p>Hey ${escHtml(card.recipient.name || "there")},</p><p>${from} sent you a sauna and cold plunge session.</p>${note}${box}</div>` });
+    }
+    await resend.emails.send({ from: SENDER, to: card.purchaser.email, subject: `Your ${amount} Sauna Man gift card`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;"><p>Thanks${card.purchaser.name ? `, ${escHtml(card.purchaser.name)}` : ""}!</p><p>${card.recipient && card.recipient.email ? `We emailed the gift card to ${escHtml(card.recipient.email)}. Here's a copy for you.` : "Here's your gift card. Forward it or print it."}</p>${note}${box}</div>` });
+  } catch (err) { console.error("Gift card email error:", err); }
+}
+
+module.exports = { sendGiftCardEmails, sendBookingConfirmation, sendDonationConfirmation, sendPrivateBookingNotification, sendPrivateBookingReceipt, sendReviewRequest, sendInvoiceCreated, sendInvoicePaid };
