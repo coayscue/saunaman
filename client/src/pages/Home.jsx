@@ -162,7 +162,7 @@ function Home({ bookingOnLoad = false }) {
                 <div><h3>Backyards &amp; homes</h3><p>Birthdays, game days and weekend hangs without leaving home.</p></div>
                 <div><h3>Rooftops &amp; patios</h3><p>City views, a hot tent and your whole building invited.</p></div>
                 <div><h3>Offices &amp; team events</h3><p>An offsite your team will actually talk about.</p></div>
-                <div><h3>Private venues &amp; parties</h3><p>Weddings, retreats and celebrations with a host's okay.</p></div>
+                <div><h3>Private venues &amp; parties</h3><p>Weddings, retreats and celebrations.</p></div>
             </div>
             <p className="head__sub" style={{ marginTop: 24 }}>Some places we've set up in the past: Baker Beach, Crissy Field, West Bluff Picnic Area, Aquatic Park, China Beach and Ocean Beach. Pick your spot when you book and we'll confirm it with you before your session.</p>
           </section>
