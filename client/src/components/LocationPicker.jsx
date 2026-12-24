@@ -81,7 +81,7 @@ function MapPicker({ locations, selectedLocation, onSelect, customPlace, onCusto
     autocomplete.addListener('place_changed', () => {
       const place = autocomplete.getPlace();
       const loc = place?.geometry?.location;
-      if (!loc) { setError('Pick an address from the suggestions, or tap the map to drop a pin.'); return; }
+      if (!loc) return; // typed text already counts as the address
       const lat = loc.lat(), lng = loc.lng();
       if (!inBayArea(lat, lng)) { setError(OUTSIDE_MESSAGE); return; }
       const formatted = place.formatted_address || place.name || pinAddress(lat, lng);
@@ -111,18 +111,36 @@ function MapPicker({ locations, selectedLocation, onSelect, customPlace, onCusto
     }).catch(() => {}); // keep the coordinates as the address
   };
 
+  // Look up a typed address after the customer pauses, so a backyard address works without
+  // having to pick a suggestion. The typed text is accepted right away; coordinates follow.
+  const typeTimer = useRef(null);
+  useEffect(() => () => clearTimeout(typeTimer.current), []);
+  const geocodeTyped = (value, token) => {
+    if (!geocoding) return;
+    new geocoding.Geocoder().geocode({
+      address: value,
+      componentRestrictions: { country: 'US' },
+      bounds: { south: BAY_AREA.south, west: BAY_AREA.west, north: BAY_AREA.north, east: BAY_AREA.east },
+    }).then(({ results }) => {
+      if (token !== pinToken.current) return;
+      const loc = results?.[0]?.geometry?.location;
+      if (!loc) return; // keep the typed address as is
+      const lat = loc.lat(), lng = loc.lng();
+      if (!inBayArea(lat, lng)) { setError(OUTSIDE_MESSAGE); emit(null); return; }
+      emit({ name: label(), address: clip(value), lat, lng });
+    }).catch(() => {});
+  };
+
   const handleType = value => {
     setText(value);
     setError('');
-    if (textOnly) {
-      // No search available: the typed address is the location (no coordinates).
-      pinToken.current += 1;
-      emit(value.trim() ? { name: label(), address: clip(value), lat: null, lng: null } : null);
-    } else if (customPlace) {
-      // Editing after a pick: wait for a new suggestion or pin rather than submitting half an address.
-      pinToken.current += 1;
-      emit(null);
-    }
+    const token = ++pinToken.current;
+    clearTimeout(typeTimer.current);
+    const typed = clip(value);
+    if (typed.length < 5) { emit(null); return; }
+    // The typed address counts as the location now (no coordinates yet).
+    emit({ name: label(), address: typed, lat: null, lng: null });
+    if (!textOnly) typeTimer.current = setTimeout(() => geocodeTyped(typed, token), 700);
   };
 
   const selected = locations.find(l => l.id === selectedLocation);
@@ -132,7 +150,7 @@ function MapPicker({ locations, selectedLocation, onSelect, customPlace, onCusto
     : selected ? { center: { lat: selected.lat, lng: selected.lng }, zoom: 14 } : null;
   const hint = textOnly
     ? 'Type the full street address or place where we should set up.'
-    : pinned ? 'Drag the pin to the exact spot if it is a little off.' : 'Search an address, or tap the map to drop a pin.';
+    : pinned ? 'Got it. Drag the pin if it is a little off.' : 'Type your home or backyard address. Picking a suggestion is optional.';
 
   return (
     <div className="location-picker-with-map">
@@ -142,7 +160,7 @@ function MapPicker({ locations, selectedLocation, onSelect, customPlace, onCusto
           type="text"
           className="places-autocomplete-input"
           value={text}
-          placeholder={textOnly ? 'Street address or place' : 'Search an address or place'}
+          placeholder="Your address, e.g. 123 Main St, San Francisco"
           aria-label="Address"
           autoComplete="off"
           enterKeyHint="search"
@@ -220,7 +238,7 @@ function LocationPicker({ locations = [], selectedLocation = null, onSelect = ()
   if (!GOOGLE_MAPS_API_KEY) {
     return (
       <div className="location-picker-with-map">
-        <AddressField value={text} placeholder="Street address or place" hint="Type the full street address or place where we should set up."
+        <AddressField value={text} placeholder="Your address, e.g. 123 Main St, San Francisco" hint="Type your home or backyard address."
           onChange={value => { setText(value); onCustomPlace(value.trim() ? { name: customLabel || 'Custom address', address: clip(value), lat: null, lng: null } : null); }} />
       </div>
     );
