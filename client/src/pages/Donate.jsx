@@ -65,7 +65,7 @@ function Donate({ mode = "donation" }) {
       <h1>{sponsor ? "Sponsor a community sauna" : "Support Sauna Man"}</h1>
       <p style={{ color: "#aaa", marginBottom: 24 }}>
         {sponsor
-          ? "Like what we're about? Your sponsorship fuels our growth: more saunas, the legal help and permits to set up in more places, and more warm spots for people to connect. Sauna Man is a small business, so this isn't a tax-deductible donation."
+          ? "Like what we're about? Every sponsorship goes back into the product and into creating more community experiences: more saunas, the legal help and permits to set up in more places, and more warm spots for people to connect. Sauna Man is a small business, so this isn't a tax-deductible donation."
           : "Your donation helps us keep the sauna fires burning!"}
       </p>
 
