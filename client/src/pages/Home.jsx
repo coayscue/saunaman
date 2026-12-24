@@ -111,7 +111,7 @@ function Home({ bookingOnLoad = false }) {
 
           <section className="section x-manifesto" id="why">
             <p className="head__eyebrow">Why we do this</p>
-            <p className="x-manifesto__text">Some experiences you just pass through. Others you walk away from better. This is one of them. Heat that slows you down, cold that wakes you up, and good people beside you for both. You leave clearer, calmer and a little more alive than when you arrived.</p>
+            <p className="x-manifesto__text">Some experiences you just pass through. Others you walk away from better for having done. This is one of them. Heat that slows you down, cold that wakes you up, and good people beside you for both. You leave clearer, calmer and a little more alive than when you arrived.</p>
           </section>
 
           <section className="section" id="aj">
