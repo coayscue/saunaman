@@ -112,6 +112,7 @@ function Home({ bookingOnLoad = false }) {
           <section className="section x-manifesto" id="why">
             <p className="head__eyebrow">Why we do this</p>
             <p className="x-manifesto__text">Some experiences you just pass through. Others you walk away from better for having done. This is one of them. Heat that slows you down, cold that wakes you up, and good people beside you for both. You leave clearer, calmer and a little more alive than when you arrived.</p>
+            <p style={{ marginTop: 20 }}><Link className="link" to="/sponsor">Like what we're about? Sponsor a community sauna &rarr;</Link></p>
           </section>
 
           <section className="section" id="aj">
@@ -339,6 +340,7 @@ function Home({ bookingOnLoad = false }) {
           <nav aria-label="Footer">
             <Link to="/waiver">Sign the waiver</Link>
             <Link to="/donate">Pay for a session</Link>
+            <Link to="/sponsor">Sponsor a community sauna</Link>
           </nav>
         </footer>
       </div>

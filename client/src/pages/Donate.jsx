@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import api from "../api";
 
 
-function Donate() {
+function Donate({ mode = "donation" }) {
+  const sponsor = mode === "sponsor";
+  const [note, setNote] = useState("");
   const [step, setStep] = useState(1); // 1=amount, 2=info, 3=payment, 4=done
   const [amount, setAmount] = useState("");
   const [email, setEmail] = useState("");
@@ -12,13 +14,14 @@ function Donate() {
   const [clientSecret, setClientSecret] = useState("");
   const [error, setError] = useState("");
 
-  const presetAmounts = [5, 10, 25, 50];
+  const presetAmounts = sponsor ? [25, 50, 100, 250] : [5, 10, 25, 50];
+  const word = sponsor ? "sponsorship" : "donation";
 
   const handleAmountSubmit = (e) => {
     e.preventDefault();
     const val = parseFloat(amount);
     if (!val || val < 1) {
-      setError("Minimum donation is $1");
+      setError(`Minimum ${word} is $1`);
       return;
     }
     setError("");
@@ -45,6 +48,8 @@ function Donate() {
         email,
         name,
         stripePaymentId,
+        kind: mode,
+        note,
       });
       setStep(4);
     } catch (err) {
@@ -57,9 +62,11 @@ function Donate() {
   return (
     <div className="booking-container">
       <Link to="/" style={{ textDecoration: 'none', color: '#BA160C', display: 'inline-block', marginBottom: 16, fontSize: '1.1rem' }}>&larr; Back Home</Link>
-      <h1>Support Sauna Man</h1>
+      <h1>{sponsor ? "Sponsor a community sauna" : "Support Sauna Man"}</h1>
       <p style={{ color: "#aaa", marginBottom: 24 }}>
-        Your donation helps us keep the sauna fires burning!
+        {sponsor
+          ? "Like what we're about? Chip in to fund free sauna and cold plunge sessions for local running clubs, swim groups and community events. Sauna Man is a small business, so this isn't a tax-deductible donation."
+          : "Your donation helps us keep the sauna fires burning!"}
       </p>
 
       {error && <p style={{ color: "#dc2626", marginBottom: 16 }}>{error}</p>}
@@ -67,7 +74,7 @@ function Donate() {
       {step === 1 && (
         <form onSubmit={handleAmountSubmit}>
           <div className="form-group">
-            <label>Donation Amount</label>
+            <label>{sponsor ? "Sponsorship amount" : "Donation Amount"}</label>
             <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
               {presetAmounts.map((preset) => (
                 <button
@@ -117,6 +124,18 @@ function Donate() {
               placeholder="Your name"
             />
           </div>
+          {sponsor && (
+            <div className="form-group">
+              <label>Note for AJ (optional)</label>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="A club you'd love to see get a session?"
+                maxLength={500}
+              />
+            </div>
+          )}
           <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
             Continue to Payment
           </button>
@@ -125,8 +144,8 @@ function Donate() {
 
       {step === 3 && clientSecret && (
         <div>
-          <h2>Payment — ${amount} Donation</h2>
-          <StripePaymentForm clientSecret={clientSecret} onSuccess={handlePaymentSuccess} onError={setError} buttonLabel={`Donate $${amount}`} />
+          <h2>Payment — ${amount} {sponsor ? "Sponsorship" : "Donation"}</h2>
+          <StripePaymentForm clientSecret={clientSecret} onSuccess={handlePaymentSuccess} onError={setError} buttonLabel={sponsor ? `Sponsor $${amount}` : `Donate $${amount}`} />
         </div>
       )}
 
@@ -134,7 +153,7 @@ function Donate() {
         <div className="success-message">
           <h2>Thank You!</h2>
           <p style={{ marginTop: 16, color: "#aaa" }}>
-            Your ${amount} donation has been received. We appreciate your support!
+            {sponsor ? `Your $${amount} sponsorship is in. It goes straight toward free community sessions. See you in the heat!` : `Your $${amount} donation has been received. We appreciate your support!`}
           </p>
         </div>
       )}
