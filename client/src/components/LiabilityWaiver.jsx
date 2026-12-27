@@ -15,11 +15,19 @@ const SECTIONS = [
 ];
 
 // The waiver text alone, used inside the booking flow and on the waiver page.
-export function WaiverSections() {
+// A custom hourly rate (from a ?rate= link) replaces the standard pricing in Billing.
+function billingText(rate) {
+  return `Private sessions are billed hourly with a 2-hour minimum at $${rate} per hour. My card is authorized when I book and charged once Sauna Man approves the booking. Time beyond the booked session is billed at the same hourly rate, in hourly increments, to the card on file. Tips are optional, are not charged when I book, and are only paid if I choose to leave one using the link sent after my session.`;
+}
+
+export function WaiverSections({ rate } = {}) {
+  const sections = rate
+    ? SECTIONS.map(([h, t]) => (h === '7. Billing' ? [h, billingText(rate)] : [h, t]))
+    : SECTIONS;
   return (
     <>
       <h4>{WAIVER_TITLE}</h4>
-      {SECTIONS.map(([heading, text]) => (
+      {sections.map(([heading, text]) => (
         <React.Fragment key={heading}>
           <h5>{heading}</h5>
           <p>{text}</p>
@@ -29,11 +37,11 @@ export function WaiverSections() {
   );
 }
 
-function LiabilityWaiver({ accepted, onChange }) {
+function LiabilityWaiver({ accepted, onChange, rate }) {
   return (
     <>
       <div className="waiver-text">
-        <WaiverSections />
+        <WaiverSections rate={rate} />
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, cursor: 'pointer' }}>
         <input

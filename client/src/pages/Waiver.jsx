@@ -1,9 +1,12 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import api from "../api";
 import LiabilityWaiver from "../components/LiabilityWaiver";
 
 function Waiver() {
+  const [searchParams] = useSearchParams();
+  const rateParam = parseInt(searchParams.get("rate") || "", 10);
+  const rate = rateParam >= 50 && rateParam <= 2000 ? rateParam : null;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [waiverAccepted, setWaiverAccepted] = useState(false);
@@ -72,7 +75,7 @@ function Waiver() {
           </div>
 
           <div style={{ marginTop: 24 }}>
-            <LiabilityWaiver accepted={waiverAccepted} onChange={setWaiverAccepted} />
+            <LiabilityWaiver accepted={waiverAccepted} onChange={setWaiverAccepted} rate={rate} />
           </div>
 
           <button
