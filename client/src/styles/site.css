@@ -448,6 +448,7 @@
         border: 1px solid var(--stroke-secondary);
         box-shadow: var(--hark-shadow);
       }
+      .sm-site .x-logo__mark { width: 56px; height: 56px; display: block; border-radius: 50%; }
       .sm-site .x-logo {
         font: var(--weight-bold) var(--size-body)/1 var(--sans);
         letter-spacing: 0.14em;

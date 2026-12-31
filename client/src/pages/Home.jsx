@@ -85,7 +85,7 @@ function Home({ bookingOnLoad = false }) {
     <div className="sm-site">
       <div className="page" id="top">
         <header className="x-topnav">
-          <a className="x-logo" href="#top">SAUNA MAN</a>
+          <a className="x-logo" href="#top" aria-label="Sauna Man home"><img className="x-logo__mark" src="/logo-mark.png" alt="Sauna Man logo" width="56" height="56" /></a>
           <nav className="x-topnav__links" aria-label="Main">
             <a href="#how">How it works</a>
             <a href="#where">Locations</a>
