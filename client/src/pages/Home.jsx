@@ -128,7 +128,7 @@ function Home({ bookingOnLoad = false }) {
               <div className="x-letter">
                 <p className="head__eyebrow">Meet AJ</p>
                 <blockquote>
-                  Two years ago I moved to San Francisco from Chicago with a few goals: stay a full year without chickening out, and finish my first Ironman. Somewhere along the way I fell for cold Bay swims and the people who show up for them. Sauna Man is how I bring heat, cold water and community together.
+                  Three years ago I moved to San Francisco from Chicago with a few goals: stay a full year without chickening out, and finish my first Ironman. Somewhere along the way I fell for cold Bay swims and the people who show up for them. Sauna Man is how I bring heat, cold water and community together.
                 </blockquote>
                 <cite>— AJ, founder</cite>
               </div>
